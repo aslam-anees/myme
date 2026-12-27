@@ -1,0 +1,15 @@
+MyMe
+Copyright 2026 Anees Aslam
+
+Model files distributed unchanged via Git LFS, under Apache License 2.0.
+See LICENSE for terms and engine/prepare.py, engine/kitten_assets.py and
+engine/recall.py for immutable sources and SHA-256 digests.
+
+Qwen Team, Qwen3.5-0.8B. Peymandc V2 fine-tune and Q4_K_M GGUF.
+https://huggingface.co/Peymandc/Qwen3.5-0.8B-Uncensored-Peymandc-V2-GGUF
+Qwen Team, Qwen3-Embedding-0.6B. Jgriosanz Q4_K_M GGUF.
+https://huggingface.co/Jgriosanz/Qwen3-Embedding-0.6B-Q4_K_M-GGUF
+KittenML, Kitten TTS 2 Mini INT4 ONNX, vocabulary and English/Hindi voices.
+https://huggingface.co/KittenML/kitten-tts-2-mini
+
+Separately downloaded models and software retain their upstream licenses.

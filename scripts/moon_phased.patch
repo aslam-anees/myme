@@ -1,0 +1,66 @@
+diff --git a/core/moonshine-streaming-model.cpp b/core/moonshine-streaming-model.cpp
+index 4257df6..1d80d5b 100644
+--- a/core/moonshine-streaming-model.cpp
++++ b/core/moonshine-streaming-model.cpp
+@@ -432,11 +432,8 @@ int MoonshineStreamingModel::load(const char *model_dir,
+       &cross_kv_session, &cross_kv_mmapped_data, &cross_kv_mmapped_data_size));
+   RETURN_ON_NULL(cross_kv_session);
+ 
+-  RETURN_ON_ERROR(ort_session_from_path(
+-      ort_api, ort_env, ort_session_options, decoder_kv_path.c_str(),
+-      &decoder_kv_session, &decoder_kv_mmapped_data,
+-      &decoder_kv_mmapped_data_size));
+-  RETURN_ON_NULL(decoder_kv_session);
++  retry_encoder_path = encoder_path;
++  retry_decoder_path = decoder_kv_path;
+ 
+   // Load tokenizer
+   tokenizer =
+@@ -862,6 +859,18 @@ int MoonshineStreamingModel::encode(MoonshineStreamingState *state,
+ 
+   std::lock_guard<std::mutex> lock(processing_mutex);
+ 
++  if (!retry_encoder_path.empty() && !encoder_session) {
++    if (decoder_kv_session) {
++      ort_api->ReleaseSession(decoder_kv_session);
++      decoder_kv_session = nullptr;
++      unmap_model(&decoder_kv_mmapped_data, &decoder_kv_mmapped_data_size);
++    }
++    RETURN_ON_ERROR(ort_session_from_path(
++        ort_api, ort_env, ort_session_options, retry_encoder_path.c_str(),
++        &encoder_session, &encoder_mmapped_data, &encoder_mmapped_data_size));
++    RETURN_ON_NULL(encoder_session);
++  }
++
+   // Run encoder on windowed accumulated features.
+   std::vector<int64_t> feat_shape = {1, window_size, config.encoder_dim};
+ 
+@@ -1080,6 +1089,15 @@ int MoonshineStreamingModel::compute_cross_kv(MoonshineStreamingState *state) {
+ int MoonshineStreamingModel::run_decoder_with_cross_kv(
+     MoonshineStreamingState *state, const std::vector<int64_t> &tokens,
+     std::vector<float> &logits_out) {
++  // The cross K/V and token caches live in state, outside the ORT sessions.
++  if (!retry_decoder_path.empty() && !decoder_kv_session) {
++    if (encoder_session) {
++      ort_api->ReleaseSession(encoder_session);
++      encoder_session = nullptr;
++      unmap_model(&encoder_mmapped_data, &encoder_mmapped_data_size);
++    }
++    RETURN_ON_ERROR(replace_decoder_kv_from_path(retry_decoder_path.c_str()));
++  }
+   if (state == nullptr || decoder_kv_session == nullptr) {
+     return 1;
+   }
+diff --git a/core/moonshine-streaming-model.h b/core/moonshine-streaming-model.h
+index c31d40d..a4e9512 100644
+--- a/core/moonshine-streaming-model.h
++++ b/core/moonshine-streaming-model.h
+@@ -88,6 +88,8 @@ struct MoonshineStreamingModel {
+   MoonshineOrtAllocator *ort_allocator;
+ 
+   OrtSession *frontend_session;
++  // MyMe's isolated, single-stream file-backed retry worker.
++  std::string retry_encoder_path, retry_decoder_path;
+   OrtSession *encoder_session;
+   OrtSession *adapter_session;
+ 

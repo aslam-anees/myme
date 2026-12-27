@@ -1,0 +1,45 @@
+/bin/
+/target/
+__pycache__/
+*.pyc
+.DS_Store
+.env*
+.venv/
+*.gguf
+*.npz
+*.onnx
+*.wav
+*.log
+vault.*
+!src/vault.rs
+/private/
+/models/
+.pio/
+
+# Fixed synthetic greetings only. Never include user recordings.
+!engine/greetings.npz
+
+# Native ASR benchmark outputs and pinned header
+/tmp/asr_et.dylib
+/tmp/asr_et.so
+/tmp/threadpool.h
+
+# Generated audio fixtures and host-only calibration measurements
+/tmp/pi5-turn-inputs/
+/tmp/zero-turn-inputs/
+/tmp/zero-host-profile.json
+
+# Local microphone diagnostics, including enable flag and ASR transcripts
+/engine/audio-logs/*
+!/engine/audio-logs/README.md
+
+/tmp/
+/assets/meow/
+/assets/kitten.png
+/assets/housing.png
+/assets/cat.rgb565
+/scripts/meow.sh
+*.key
+*.pem
+/myme.md
+/TEST_RESULTS.md
