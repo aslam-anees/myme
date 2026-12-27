@@ -11,6 +11,18 @@ let frame = 0
 let range = 1
 let stickyTop = 0
 let handOffset = 0
+let didScrollPress = false
+const floatingHome = floating.querySelector('.hero-home')
+const heldHome = held.querySelector('.hero-home')
+
+function blink(device) {
+  device.classList.remove('is-blinking')
+  void device.offsetWidth
+  device.classList.add('is-blinking')
+}
+
+floatingHome.addEventListener('click', () => blink(floating))
+heldHome.addEventListener('click', () => blink(held))
 
 function smoothstep(value) {
   const t = Math.max(0, Math.min(1, value))
@@ -28,6 +40,13 @@ function render(time) {
   const handoff = smoothstep((progress - .27) / .22)
   const lowerHand = smoothstep((progress - .40) / .24)
   const press = smoothstep((progress - .58) / .10) - smoothstep((progress - .71) / .12)
+  floatingHome.disabled = handoff >= .5
+  heldHome.disabled = handoff < .5
+  if (progress < .52) didScrollPress = false
+  if (progress >= .65 && progress < .82 && !didScrollPress) {
+    didScrollPress = true
+    blink(held)
+  }
   const bob = Math.sin(time / 820) * 5 * (1 - settle)
 
   title.style.opacity = 1 - smoothstep(progress / .43)
@@ -54,6 +73,8 @@ function resize() {
       element.removeAttribute('style')
     }
     copy.inert = false
+    floatingHome.disabled = false
+    heldHome.disabled = true
   }
   stickyTop = parseFloat(getComputedStyle(sky).top) || 0
   handOffset = Math.max(0, sky.offsetHeight - held.offsetTop - held.offsetWidth * .59 + 12)
@@ -103,30 +124,23 @@ heights.forEach((height, index) => {
   bar.style.setProperty('--delay', `-${index * .11}s`)
   wave.append(bar)
 })
-const playButton = featureDemo.querySelector('.feature-motion')
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+const waveform = featureDemo.querySelector('.demo-audio')
 const timer = featureDemo.querySelector('.demo-time')
-let tick = 0
-let playback
-let userPlayback
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+let waveformPlayed = false
 
-function setPlayback() {
-  const playing = userPlayback ?? !motionPreference.matches
-  featureDemo.classList.toggle('is-playing', playing)
-  playButton.textContent = playing ? 'Pause animation' : 'Play animation'
-  clearInterval(playback)
-  if (playing) {
-    playback = setInterval(() => {
-      tick = (tick + 1) % 6
-      timer.textContent = `0:0${tick}`
-    }, 1000)
-  }
-}
-
-playButton.addEventListener('click', () => {
-  userPlayback = !featureDemo.classList.contains('is-playing')
-  setPlayback()
-})
-motionPreference.addEventListener('change', setPlayback)
-setPlayback()
-playButton.hidden = false
+const waveformObserver = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting || waveformPlayed || motionPreference.matches) return
+  waveformPlayed = true
+  featureDemo.classList.add('is-playing')
+  let seconds = 0
+  const playback = setInterval(() => {
+    seconds += 1
+    timer.textContent = `0:0${seconds}`
+    if (seconds === 5 || motionPreference.matches) {
+      clearInterval(playback)
+      featureDemo.classList.remove('is-playing')
+    }
+  }, 1000)
+}, { threshold: .5 })
+waveformObserver.observe(waveform)

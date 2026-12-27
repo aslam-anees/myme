@@ -7,8 +7,8 @@
   <title>MyMe — A voice of your own</title>
   <meta name="description" content="An open-source voice companion. Talk, remember and build with local AI on a desktop or Raspberry Pi.">
   <link rel="icon" type="image/png" href="myme-icon.png">
-  <link rel="stylesheet" href="site.css?v=dining-table">
-  <script src="site.js?v=dining-table" defer></script>
+  <link rel="stylesheet" href="site.css?v=home-blink">
+  <script src="site.js?v=home-blink" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#features">Skip to features</a>
@@ -30,21 +30,24 @@
           <p class="eyebrow">A voice of your own</p>
           <h1 id="product-name"><img src="myme-logo.webp" width="1100" height="427" alt="MyMe"></h1>
         </div>
-        <div class="stage" aria-hidden="true">
+        <div class="stage">
           <div class="floating-device">
             <img src="device.png" alt="" fetchpriority="high">
-            <div class="glass-glow"></div>
+            <div class="glass-glow" aria-hidden="true"></div>
+            <button type="button" class="hero-home" aria-label="Press MyMe Home"></button>
           </div>
           <div class="held-device">
             <img src="myme-held.webp" alt="" fetchpriority="high">
-            <div class="activation-glow"></div>
+            <div class="activation-glow" aria-hidden="true"></div>
+            <div class="eye-shutter" aria-hidden="true"></div>
+            <button type="button" class="hero-home" aria-label="Press MyMe Home" disabled></button>
           </div>
         </div>
         <div class="hero-copy">
           <p>A local voice companion for the things you want to ask, do, and remember.</p>
           <a class="button" href="#inside">Meet MyMe <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="activation"><span></span> Hold Home to talk</p>
+        <p class="activation"><span></span> Press Home to wake MyMe</p>
       </div>
     </section>
 
@@ -64,8 +67,6 @@
             <div class="demo-audio" aria-label="Example voice waveform">
               <div class="demo-wave" aria-hidden="true"></div><span class="demo-time" aria-hidden="true">0:00</span>
             </div>
-            <p class="demo-note">Hold Home to talk</p>
-            <small>Interrupt whenever you want to change direction.</small>
           </div>
         </article>
         <article class="demo-card">
@@ -83,7 +84,6 @@
               <p>“It’s on the dining table.”</p>
               <small>Previous conversation</small>
             </div>
-            <p class="demo-note">Search your history on your device.</p>
           </div>
         </article>
         <article class="demo-card">
@@ -94,11 +94,9 @@
             <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Offline mode</span><input type="checkbox" role="switch" name="offline" checked></label>
             <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/></svg>Microphone</span><input type="checkbox" role="switch" name="microphone" checked></label>
             <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Public search</span><input type="checkbox" role="switch" name="public-search"></label>
-            <p class="demo-note">You decide when MyMe connects<br> to the internet.</p>
           </div>
         </article>
       </div>
-      <div class="demo-footer"><button type="button" class="feature-motion" hidden>Play animation</button></div>
     </section>
 
     <section id="inside" class="wrap introduction">
