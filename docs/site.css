@@ -52,7 +52,7 @@ nav { justify-content: space-between; min-height: 68px; gap: 20px; }
 .button-small { padding: .57em 1em; }
 
 .hero { padding: 10px 16px 0; }
-.has-motion .hero { height: 230svh; }
+.has-motion .hero { height: 144svh; }
 .sky {
   position: sticky;
   top: 78px;
@@ -96,9 +96,9 @@ h1 { font-size: min(23vw, 39svh); line-height: .95; letter-spacing: -.09em; padd
 .grip-hand { transform: translate3d(-48%, 120svh, 0); }
 .grip-hand .grip-palm {
   position: absolute;
-  top: 6%;
-  left: -11%;
-  width: 128%;
+  top: 2%;
+  left: 1%;
+  width: 101%;
   max-width: none;
   height: auto;
 }

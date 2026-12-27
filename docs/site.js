@@ -82,9 +82,9 @@ function render(time) {
   if (staticHero.matches) return
   const scrolled = stickyTop - hero.getBoundingClientRect().top
   progress = Math.max(0, Math.min(1, scrolled / range))
-  const descend = smoothstep((progress - .05) / .55)
-  const reach = smoothstep((progress - .13) / .43)
-  const contact = smoothstep((progress - .54) / .07)
+  const descend = smoothstep((progress - .18) / .42)
+  const reach = smoothstep((progress - .05) / .40)
+  const contact = smoothstep((progress - .46) / .15)
   const rotation = -8 * (1 - descend)
   const bob = Math.sin(time / 820) * 4 * (1 - descend)
   const deviceY = startY + (gripY - startY) * descend + bob
