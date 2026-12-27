@@ -4,7 +4,8 @@ const title = hero.querySelector('.hero-title')
 const copy = hero.querySelector('.hero-copy')
 const device = hero.querySelector('.held-device')
 const hand = hero.querySelector('.grip-hand')
-const thumb = hero.querySelector('.grip-thumb')
+const shell = hero.querySelector('.product-shell')
+const grip = hero.querySelector('.grip-photo')
 const activation = hero.querySelector('.activation')
 const homeButton = hero.querySelector('.hero-home')
 const staticHero = matchMedia('(prefers-reduced-motion: reduce), (max-height: 550px) and (orientation: landscape)')
@@ -82,7 +83,8 @@ function render(time) {
   const scrolled = stickyTop - hero.getBoundingClientRect().top
   progress = Math.max(0, Math.min(1, scrolled / range))
   const descend = smoothstep((progress - .05) / .55)
-  const reach = smoothstep((progress - .13) / .47)
+  const reach = smoothstep((progress - .13) / .43)
+  const contact = smoothstep((progress - .54) / .07)
   const rotation = -8 * (1 - descend)
   const bob = Math.sin(time / 820) * 4 * (1 - descend)
   const deviceY = startY + (gripY - startY) * descend + bob
@@ -92,7 +94,10 @@ function render(time) {
   copy.style.opacity = 1 - smoothstep(progress / .21)
   copy.inert = progress > .20
   device.style.transform = `translate3d(-48%, ${deviceY}px, 0) rotate(${rotation}deg)`
-  hand.style.transform = thumb.style.transform = `translate3d(-48%, ${handY}px, 0)`
+  shell.style.opacity = contact === 1 ? 0 : 1
+  hand.style.opacity = 1 - contact
+  grip.style.opacity = contact
+  hand.style.transform = `translate3d(-48%, ${handY}px, 0)`
   activation.style.opacity = smoothstep((progress - .48) / .13) * (1 - smoothstep((progress - .9) / .10))
 
   if (progress < .50) didScrollPress = false
@@ -114,7 +119,7 @@ function resize() {
   gripY = sky.offsetHeight - size + 12
   gripTravel = size + 12
   if (staticHero.matches) {
-    for (const element of [title, copy, device, hand, thumb, activation]) element.removeAttribute('style')
+    for (const element of [title, copy, device, hand, shell, grip, activation]) element.removeAttribute('style')
     copy.inert = false
   }
   stickyTop = parseFloat(getComputedStyle(sky).top) || 0
