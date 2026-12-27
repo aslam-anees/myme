@@ -55,19 +55,50 @@
         <p>Talk naturally, remember what matters, and stay in control.</p>
       </div>
       <div class="feature-demo">
-        <div class="feature-overview" aria-hidden="true"></div>
-        <div class="feature-crops" aria-hidden="true">
-          <div class="feature-crop voice-card"></div>
-          <div class="feature-crop history-card"></div>
-          <div class="feature-crop controls-card"></div>
-        </div>
-        <ul class="visually-hidden">
-          <li><strong>Talk naturally.</strong> Hold Home to start a conversation, hear replies aloud, and interrupt anytime. Example: “What’s on my list today?”</li>
-          <li><strong>Pick up the thread.</strong> Find moments from past conversations, even when you use different words. Search your history on your device.</li>
-          <li><strong>Choose what goes online.</strong> Keep speech and recall offline, enabling public search only when you need it. The illustration shows offline mode and the microphone on, with public search off.</li>
-        </ul>
-        <button type="button" class="feature-motion" hidden>Play animation</button>
+        <article class="demo-card">
+          <h3><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 9v1a7 7 0 0 0 14 0V9m-7 8v5m-3 0h6"/></svg></span> Talk naturally</h3>
+          <p>Hold Home to start a conversation, hear replies aloud, and interrupt anytime.</p>
+          <div class="demo-panel">
+            <header>Voice conversation <span class="demo-status">● Listening</span></header>
+            <div class="demo-quote"><small>You</small><p>“What’s on my list today?”</p></div>
+            <div class="demo-audio" aria-label="Example voice waveform">
+              <div class="demo-wave" aria-hidden="true"></div><span class="demo-time" aria-hidden="true">0:00</span>
+            </div>
+            <p class="demo-note">Hold Home to talk</p>
+            <small>Interrupt whenever you want to change direction.</small>
+          </div>
+        </article>
+        <article class="demo-card">
+          <h3><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 6v6l4 2"/></svg></span> Pick up the thread</h3>
+          <p>Find moments from past conversations, even when you use different words.</p>
+          <div class="demo-panel">
+            <header>Conversation history <span class="demo-status">Local</span></header>
+            <div class="demo-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="text" aria-label="Search example conversation history" placeholder="Search conversations" value="Spare keys">
+              <button type="button" aria-label="Clear search">×</button>
+            </div>
+            <div class="demo-result" role="status">
+              <strong>● Related memory found</strong>
+              <p>“You left them in the kitchen drawer.”</p>
+              <small>Previous conversation</small>
+            </div>
+            <p class="demo-note">Search your history on your device.</p>
+          </div>
+        </article>
+        <article class="demo-card">
+          <h3><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg></span> Choose what goes online</h3>
+          <p>Keep speech and recall offline, enabling public search only when you need it.</p>
+          <div class="demo-panel">
+            <header>Privacy controls <span class="demo-status">● On-device</span></header>
+            <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Offline mode</span><input type="checkbox" role="switch" name="offline" checked></label>
+            <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/></svg>Microphone</span><input type="checkbox" role="switch" name="microphone" checked></label>
+            <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Public search</span><input type="checkbox" role="switch" name="public-search"></label>
+            <p class="demo-note">You decide when MyMe connects<br> to the internet.</p>
+          </div>
+        </article>
       </div>
+      <div class="demo-footer"><small>Website demo · Sample conversations and controls</small><button type="button" class="feature-motion" hidden>Play animation</button></div>
     </section>
 
     <section id="inside" class="wrap introduction">

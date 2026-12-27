@@ -67,21 +67,72 @@ document.addEventListener('visibilitychange', schedule)
 staticHero.addEventListener('change', resize)
 resize()
 
-const featureSection = document.querySelector('.why-myme')
-const featureMotion = featureSection.querySelector('.feature-motion')
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-let userPlayback
+const featureDemo = document.querySelector('.why-myme')
+const searchInput = featureDemo.querySelector('.demo-search input')
+const searchResult = featureDemo.querySelector('.demo-result')
+const memories = [
+  { words: 'spare keys kitchen drawer', reply: 'You left them in the kitchen drawer.' },
+  { words: 'shopping list apples oats', reply: 'You added apples and oats to your shopping list.' },
+  { words: 'reminder water plants evening', reply: 'You set a reminder to water the plants this evening.' },
+]
 
-function updateFeaturePlayback() {
-  const playing = userPlayback ?? !reduceMotion.matches
-  featureSection.classList.toggle('is-playing', playing)
-  featureMotion.textContent = playing ? 'Pause animation' : 'Play animation'
+function searchMemories() {
+  const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const match = terms.length && memories.find(memory => terms.every(term => memory.words.includes(term)))
+  searchResult.querySelector('strong').textContent = match ? '● Related memory found' : 'Conversation history'
+  searchResult.querySelector('p').textContent = match ? `“${match.reply}”` : terms.length ? 'No matching sample conversations.' : 'Type a word to search sample conversations.'
+  searchResult.querySelector('small').textContent = match ? 'Previous conversation' : ''
 }
 
-featureMotion.addEventListener('click', () => {
-  userPlayback = !featureSection.classList.contains('is-playing')
-  updateFeaturePlayback()
+searchInput.addEventListener('input', searchMemories)
+featureDemo.querySelector('.demo-search button').addEventListener('click', () => {
+  searchInput.value = ''
+  searchMemories()
+  searchInput.focus()
 })
-reduceMotion.addEventListener('change', updateFeaturePlayback)
-updateFeaturePlayback()
-featureMotion.hidden = false
+
+const offline = featureDemo.querySelector('[name="offline"]')
+const publicSearch = featureDemo.querySelector('[name="public-search"]')
+offline.addEventListener('change', () => {
+  if (offline.checked) publicSearch.checked = false
+})
+publicSearch.addEventListener('change', () => {
+  if (publicSearch.checked) offline.checked = false
+})
+
+const wave = featureDemo.querySelector('.demo-wave')
+const heights = [8, 13, 19, 25, 21, 35, 52, 63, 59, 43, 56, 83, 94, 71, 87, 100, 89, 63, 56, 80, 84, 62, 48, 38, 44, 32, 21, 16, 12, 9]
+heights.forEach((height, index) => {
+  const bar = document.createElement('i')
+  bar.style.setProperty('--height', `${height}%`)
+  bar.style.setProperty('--opacity', Math.min(1, .18 + height / 95))
+  bar.style.setProperty('--delay', `-${index * .11}s`)
+  wave.append(bar)
+})
+const playButton = featureDemo.querySelector('.feature-motion')
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+const timer = featureDemo.querySelector('.demo-time')
+let tick = 0
+let playback
+let userPlayback
+
+function setPlayback() {
+  const playing = userPlayback ?? !motionPreference.matches
+  featureDemo.classList.toggle('is-playing', playing)
+  playButton.textContent = playing ? 'Pause animation' : 'Play animation'
+  clearInterval(playback)
+  if (playing) {
+    playback = setInterval(() => {
+      tick = (tick + 1) % 6
+      timer.textContent = `0:0${tick}`
+    }, 1000)
+  }
+}
+
+playButton.addEventListener('click', () => {
+  userPlayback = !featureDemo.classList.contains('is-playing')
+  setPlayback()
+})
+motionPreference.addEventListener('change', setPlayback)
+setPlayback()
+playButton.hidden = false
