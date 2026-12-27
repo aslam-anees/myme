@@ -66,3 +66,22 @@ addEventListener('resize', resize)
 document.addEventListener('visibilitychange', schedule)
 staticHero.addEventListener('change', resize)
 resize()
+
+const featureSection = document.querySelector('.why-myme')
+const featureMotion = featureSection.querySelector('.feature-motion')
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let userPlayback
+
+function updateFeaturePlayback() {
+  const playing = userPlayback ?? !reduceMotion.matches
+  featureSection.classList.toggle('is-playing', playing)
+  featureMotion.textContent = playing ? 'Pause animation' : 'Play animation'
+}
+
+featureMotion.addEventListener('click', () => {
+  userPlayback = !featureSection.classList.contains('is-playing')
+  updateFeaturePlayback()
+})
+reduceMotion.addEventListener('change', updateFeaturePlayback)
+updateFeaturePlayback()
+featureMotion.hidden = false

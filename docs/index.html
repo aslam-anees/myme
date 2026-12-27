@@ -6,14 +6,15 @@
   <meta name="theme-color" content="#d9eefd">
   <title>MyMe — A voice of your own</title>
   <meta name="description" content="An open-source voice companion. Talk, remember and build with local AI on a desktop or Raspberry Pi.">
+  <link rel="icon" type="image/png" href="myme-icon.png">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#inside">Skip to features</a>
+  <a class="skip-link" href="#features">Skip to features</a>
   <div class="topbar">
     <nav class="wrap" aria-label="Main">
-      <a href="#home" class="brand" aria-label="MyMe home">MyMe<span>.</span></a>
+      <a href="#home" class="brand" aria-label="MyMe home"><img src="myme-logo.webp" width="1100" height="427" alt=""></a>
       <div class="nav-links">
         <a href="#inside">Device</a>
         <a href="#features">Features</a>
@@ -27,7 +28,7 @@
       <div class="sky">
         <div class="hero-title">
           <p class="eyebrow">A voice of your own</p>
-          <h1 id="product-name">MyMe</h1>
+          <h1 id="product-name"><img src="myme-logo.webp" width="1100" height="427" alt="MyMe"></h1>
         </div>
         <div class="stage" aria-hidden="true">
           <div class="floating-device">
@@ -47,6 +48,28 @@
       </div>
     </section>
 
+    <section id="features" class="why-myme" aria-labelledby="why-heading">
+      <div class="why-heading">
+        <p>WHY MYME</p>
+        <h2 id="why-heading">A voice of your own.</h2>
+        <p>Talk naturally, remember what matters, and stay in control.</p>
+      </div>
+      <div class="feature-demo">
+        <div class="feature-overview" aria-hidden="true"></div>
+        <div class="feature-crops" aria-hidden="true">
+          <div class="feature-crop voice-card"></div>
+          <div class="feature-crop history-card"></div>
+          <div class="feature-crop controls-card"></div>
+        </div>
+        <ul class="visually-hidden">
+          <li><strong>Talk naturally.</strong> Hold Home to start a conversation, hear replies aloud, and interrupt anytime. Example: “What’s on my list today?”</li>
+          <li><strong>Pick up the thread.</strong> Find moments from past conversations, even when you use different words. Search your history on your device.</li>
+          <li><strong>Choose what goes online.</strong> Keep speech and recall offline, enabling public search only when you need it. The illustration shows offline mode and the microphone on, with public search off.</li>
+        </ul>
+        <button type="button" class="feature-motion" hidden>Play animation</button>
+      </div>
+    </section>
+
     <section id="inside" class="wrap introduction">
       <div class="section-heading">
         <p class="eyebrow">Meet MyMe</p>
@@ -59,7 +82,7 @@
       </figure>
     </section>
 
-    <section id="features" class="wrap everyday">
+    <section class="wrap everyday">
       <div class="section-heading">
         <p class="eyebrow">Everyday use</p>
         <h2>One button. A lot to talk about.</h2>
@@ -156,7 +179,7 @@
     </section>
   </main>
   <footer class="wrap">
-    <a href="#home" class="brand" aria-label="Back to top">MyMe<span>.</span></a>
+    <a href="#home" class="brand" aria-label="Back to top"><img src="myme-logo.webp" width="1100" height="427" alt=""></a>
     <div><a href="#features">Features</a><a href="https://github.com/aslam-anees/myme/blob/main/LICENSE">License</a><a href="https://github.com/aslam-anees/myme">Source ↗</a></div>
   </footer>
 </body>
