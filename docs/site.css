@@ -69,17 +69,40 @@ nav { justify-content: space-between; min-height: 68px; gap: 20px; }
 .eyebrow { color: #275b88; font-size: .82rem; line-height: 1.35; font-weight: 700; letter-spacing: .055em; }
 h1 { font-size: min(23vw, 39svh); line-height: .95; letter-spacing: -.09em; padding-right: .09em; margin-top: .06em; color: #21456d; }
 .stage { position: absolute; inset: 0; pointer-events: none; }
-.floating-device, .held-device { position: absolute; left: 50%; will-change: transform, opacity; }
-.floating-device { width: clamp(180px, min(28vw, 47svh), 390px); top: 50%; transform: translate(-50%, -50%) rotate(-10deg); filter: drop-shadow(4px 24px 24px rgb(17 57 96 / .28)); }
-.floating-device img, .held-device img { width: 100%; }
-.glass-glow { position: absolute; border-radius: 50%; pointer-events: none; }
-.glass-glow { inset: 15% 16% 16% 14%; background: radial-gradient(ellipse at 49% 60%, #10547e77, transparent 72%); }
-.glass-glow::before, .glass-glow::after {
-  content: ""; position: absolute; top: 38%; left: 33%; width: 8%; height: 22%;
-  border-radius: 30px; background: #c6f2ff; box-shadow: 0 0 18px #61c6ff;
+/* The product and hand share the same source and registration. The palm
+   has a cutout so only one product is visible during the approach. */
+.held-device, .grip-hand, .grip-thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(290px, 46vw, min(635px, calc((100svh - 94px) * .74)));
+  aspect-ratio: 1;
+  will-change: transform;
 }
-.glass-glow::after { left: 59%; }
-.held-device { width: clamp(290px, min(46vw, 76svh), 635px); top: 50%; opacity: 0; transform: translate(-50%, 85%); }
+.held-device {
+  top: 50%;
+  transform: translate(-48%, -41%) rotate(-8deg);
+  transform-origin: 48% 41%;
+  filter: drop-shadow(3px 13px 19px rgb(22 65 106 / .20));
+}
+.has-motion .held-device { top: 0; }
+.held-device img, .grip-hand img, .grip-thumb img { width: 100%; height: auto; }
+.product-shell {
+  clip-path: polygon(17.5% 33%, 18.5% 28%, 20% 23%, 24% 18%, 30% 13%, 38% 10.5%, 69% 10.5%, 74% 11.2%, 77% 14.5%, 78% 18%, 78% 57%, 76.7% 61.7%, 73.4% 66.1%, 68.6% 69.7%, 63.7% 72%, 22.3% 72%, 18.2% 69.6%, 17.5% 65%, 19.5% 60%, 19.8% 54%, 19.5% 49%, 19.8% 43%, 19.3% 38%);
+}
+.grip-palm {
+  mask-image: linear-gradient(transparent 20%, #000 23%);
+  clip-path: polygon(evenodd, 0 0, 0 100%, 100% 100%, 100% 0, 0 0,
+    19% 33%, 20% 28%, 21% 24%, 25% 19%, 31% 14%, 39% 12%, 68% 12%, 73% 13%, 76% 16%, 77% 19%, 77% 56%, 75.7% 61%, 72.4% 65.5%, 68.1% 68.8%, 63% 71%, 23% 71%, 19% 68.5%, 19% 65%, 20% 60%, 20% 54%, 19% 49%, 20% 43%, 19.5% 38%, 19% 33%, 0 0);
+}
+.grip-hand, .grip-thumb { transform: translate3d(-48%, 120svh, 0); }
+.wrist-blend {
+  position: absolute;
+  inset: auto 0 0;
+  height: 24px;
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(transparent, #000);
+}
 .hero-copy { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; width: min(86%, 370px); text-align: center; }
 .hero-copy p { font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.38; margin: 0 auto 20px; }
 .activation { position: absolute; right: 8%; top: 19%; opacity: 0; font-size: .9rem; font-weight: 650; padding: .65em 1em; border-radius: 100px; background: rgb(240 249 255 / .85); }
@@ -98,7 +121,6 @@ h2 {
 }
 .lifestyle { position: relative; overflow: hidden; border-radius: var(--radius); margin-top: 36px; background: #dbebf5; }
 .lifestyle img { width: 100%; height: clamp(320px, 53vw, 630px); object-fit: cover; object-position: 60% center; }
-.lifestyle figcaption { position: absolute; bottom: 18px; right: 18px; background: rgb(249 252 255 / .88); padding: .35em .8em; border-radius: 100px; font-size: .74rem; }
 .everyday { padding-top: 0; }
 .scenarios { border-top: 1px solid var(--line); margin-top: 36px; }
 details { border-bottom: 1px solid var(--line); }
@@ -146,8 +168,7 @@ footer { justify-content: space-between; gap: 20px; padding-block: 42px; }
   .sky { top: 70px; height: calc(100svh - 80px); min-height: 500px; border-radius: 22px; }
   .hero-title { top: 13%; }
   h1 { font-size: 24vw; }
-  .floating-device { width: min(59vw, 280px); top: 49%; }
-  .held-device { width: min(94vw, 465px); top: 49%; }
+  .held-device, .grip-hand, .grip-thumb { width: min(94vw, 465px, calc((100svh - 80px) * .74)); }
   .activation { top: 18%; right: 50%; translate: 50% 0; white-space: nowrap; }
   .engineering-grid, .faq, .scenario-content { grid-template-columns: 1fr; }
   .scenario-content { gap: 16px; }
@@ -299,7 +320,7 @@ footer { justify-content: space-between; gap: 20px; padding-block: 42px; }
   background: linear-gradient(90deg, #7c1216, #d02930 55%, #951721);
   opacity: 0;
 }
-.held-device .press-thumb {
+.grip-thumb .press-thumb {
   position: absolute;
   inset: 0;
   clip-path: polygon(77.6% 25.6%, 80.8% 25.4%, 83.2% 27.3%, 86% 30.4%, 89.4% 33.8%, 91.4% 37%, 92% 40.6%, 89.8% 43.5%, 85.8% 44.8%, 81.2% 43.2%, 77.8% 39.5%, 76.7% 33%);
@@ -307,8 +328,8 @@ footer { justify-content: space-between; gap: 20px; padding-block: 42px; }
   transform-origin: 87% 43%;
   pointer-events: none;
 }
-.held-device.is-pressing .press-thumb { animation: thumb-press 440ms ease-in-out; }
-.held-device.is-pressing .home-plunger { animation: plunger-press 440ms ease-in-out; }
+.is-pressing .grip-thumb .press-thumb { animation: thumb-press 440ms ease-in-out; }
+.is-pressing .held-device .home-plunger { animation: plunger-press 440ms ease-in-out; }
 @keyframes thumb-press {
   0%, 100% { transform: rotate(0); }
   31%, 60% { transform: rotate(-3deg); }
@@ -317,12 +338,10 @@ footer { justify-content: space-between; gap: 20px; padding-block: 42px; }
   0%, 100% { opacity: 0; transform: translateX(0); }
   31%, 60% { opacity: 1; transform: translateX(-18%); }
 }
-.is-blinking .held-eyes::before, .is-blinking .held-eyes::after,
-.is-blinking .glass-glow::before, .is-blinking .glass-glow::after {
+.is-blinking .held-eyes::before, .is-blinking .held-eyes::after {
   animation: eye-blink 200ms ease-in-out;
 }
-.is-pressing .held-eyes::before, .is-pressing .held-eyes::after,
-.is-pressing .glass-glow::before, .is-pressing .glass-glow::after {
+.is-pressing .held-eyes::before, .is-pressing .held-eyes::after {
   animation: eye-blink 200ms 135ms ease-in-out;
 }
 @keyframes eye-blink {
@@ -332,8 +351,6 @@ footer { justify-content: space-between; gap: 20px; padding-block: 42px; }
 @media (prefers-reduced-motion: reduce) {
   .is-playing .demo-wave i,
   .is-blinking .held-eyes::before, .is-blinking .held-eyes::after,
-  .is-blinking .glass-glow::before, .is-blinking .glass-glow::after,
   .is-pressing .held-eyes::before, .is-pressing .held-eyes::after,
-  .is-pressing .glass-glow::before, .is-pressing .glass-glow::after,
-  .held-device.is-pressing .press-thumb, .held-device.is-pressing .home-plunger { animation: none; }
+  .is-pressing .grip-thumb .press-thumb, .is-pressing .held-device .home-plunger { animation: none; }
 }

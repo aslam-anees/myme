@@ -7,8 +7,8 @@
   <title>MyMe — A voice of your own</title>
   <meta name="description" content="An open-source voice companion. Talk, remember and build with local AI on a desktop or Raspberry Pi.">
   <link rel="icon" type="image/png" href="myme-icon.png">
-  <link rel="stylesheet" href="site.css?v=home-press">
-  <script src="site.js?v=home-press" defer></script>
+  <link rel="stylesheet" href="site.css?v=one-grip">
+  <script src="site.js?v=one-grip" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#features">Skip to features</a>
@@ -31,18 +31,19 @@
           <h1 id="product-name"><img src="myme-logo.webp" width="1100" height="427" alt="MyMe"></h1>
         </div>
         <div class="stage">
-          <div class="floating-device">
-            <img src="device.png" alt="" fetchpriority="high">
-            <div class="glass-glow" aria-hidden="true"></div>
-            <button type="button" class="hero-home" aria-label="Press MyMe Home"></button>
+          <div class="grip-hand" aria-hidden="true">
+            <img class="grip-palm" src="myme-held.webp" alt="" width="1120" height="1120">
           </div>
           <div class="held-device">
-            <img src="myme-held.webp" alt="" fetchpriority="high">
+            <img class="product-shell" src="myme-held.webp" alt="" width="1120" height="1120" fetchpriority="high">
             <div class="held-eyes" aria-hidden="true"></div>
             <span class="home-plunger" aria-hidden="true"></span>
-            <img class="press-thumb" src="myme-held.webp" alt="" aria-hidden="true">
-            <button type="button" class="hero-home" aria-label="Press MyMe Home" disabled></button>
+            <button type="button" class="hero-home" aria-label="Press MyMe Home"></button>
           </div>
+          <div class="grip-thumb" aria-hidden="true">
+            <img class="press-thumb" src="myme-held.webp" alt="" width="1120" height="1120">
+          </div>
+          <div class="wrist-blend" aria-hidden="true"></div>
         </div>
         <div class="hero-copy">
           <p>A local voice companion for the things you want to ask, do, and remember.</p>
@@ -108,7 +109,6 @@
       </div>
       <figure class="lifestyle">
         <img src="myme-desk.webp" alt="Concept image of titanium MyMe on a desk beside keys and a notebook" loading="lazy" width="1440" height="960">
-        <figcaption>MyMe device concept</figcaption>
       </figure>
     </section>
 
