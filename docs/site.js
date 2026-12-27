@@ -70,20 +70,14 @@ resize()
 const featureDemo = document.querySelector('.why-myme')
 const searchInput = featureDemo.querySelector('.demo-search input')
 const searchResult = featureDemo.querySelector('.demo-result')
-const memories = [
-  { words: 'spare keys kitchen drawer', reply: 'You left them in the kitchen drawer.' },
-  { words: 'shopping list apples oats', reply: 'You added apples and oats to your shopping list.' },
-  { words: 'reminder water plants evening', reply: 'You set a reminder to water the plants this evening.' },
-]
-
 function searchMemories() {
-  const terms = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const match = terms.length && memories.find(memory => terms.every(term => memory.words.includes(term)))
-  searchResult.querySelector('strong').textContent = match ? '● Related memory found' : 'Conversation history'
-  searchResult.querySelector('p').textContent = match ? `“${match.reply}”` : terms.length ? 'No matching sample conversations.' : 'Type a word to search sample conversations.'
-  searchResult.querySelector('small').textContent = match ? 'Previous conversation' : ''
+  const hasQuery = searchInput.value.trim() !== ''
+  searchResult.querySelector('strong').textContent = hasQuery ? '● Related memory found' : 'Conversation history'
+  searchResult.querySelector('p').textContent = hasQuery ? '“It’s on the dining table.”' : 'Type a word to search conversations.'
+  searchResult.querySelector('small').textContent = hasQuery ? 'Previous conversation' : ''
 }
 
+searchMemories()
 searchInput.addEventListener('input', searchMemories)
 featureDemo.querySelector('.demo-search button').addEventListener('click', () => {
   searchInput.value = ''
