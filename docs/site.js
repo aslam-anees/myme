@@ -4,7 +4,6 @@ const title = hero.querySelector('.hero-title')
 const copy = hero.querySelector('.hero-copy')
 const floating = hero.querySelector('.floating-device')
 const held = hero.querySelector('.held-device')
-const glow = hero.querySelector('.activation-glow')
 const activation = hero.querySelector('.activation')
 const staticHero = matchMedia('(prefers-reduced-motion: reduce), (max-height: 550px) and (orientation: landscape)')
 let frame = 0
@@ -15,14 +14,64 @@ let didScrollPress = false
 const floatingHome = floating.querySelector('.hero-home')
 const heldHome = held.querySelector('.hero-home')
 
-function blink(device) {
-  device.classList.remove('is-blinking')
-  void device.offsetWidth
-  device.classList.add('is-blinking')
+const reduceHeroMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let pressing = false
+let pendingPress = false
+let idleTimer
+let activeDevice = floating
+let heroVisible = false
+
+function scheduleIdleBlink() {
+  clearTimeout(idleTimer)
+  if (!heroVisible || document.hidden || reduceHeroMotion.matches || pressing || pendingPress) return
+  idleTimer = setTimeout(() => {
+    const device = activeDevice
+    device.classList.add('is-blinking')
+    setTimeout(() => device.classList.remove('is-blinking'), 200)
+    scheduleIdleBlink()
+  }, 3000 + Math.random() * 3000)
 }
 
-floatingHome.addEventListener('click', () => blink(floating))
-heldHome.addEventListener('click', () => blink(held))
+function pressHome(device) {
+  if (pressing) return
+  pendingPress = false
+  pressing = true
+  clearTimeout(idleTimer)
+  device.classList.remove('is-blinking')
+  device.classList.add('is-pressing')
+  setTimeout(() => device.setAttribute('data-awake', 'true'), 135)
+  setTimeout(() => {
+    device.classList.remove('is-pressing')
+    pressing = false
+    scheduleIdleBlink()
+  }, 460)
+}
+
+floatingHome.addEventListener('click', () => {
+  if (pressing || pendingPress) return
+  if (staticHero.matches) {
+    pressHome(floating)
+    return
+  }
+  pendingPress = true
+  didScrollPress = false
+  clearTimeout(idleTimer)
+  const top = scrollY + hero.getBoundingClientRect().top - stickyTop
+  scrollTo({ top: top + range * .69, behavior: 'smooth' })
+  // Recover if the user interrupts the smooth scroll before the hand settles.
+  setTimeout(() => {
+    if (!pendingPress) return
+    pressHome(activeDevice)
+  }, 1200)
+})
+heldHome.addEventListener('click', () => pressHome(held))
+
+new IntersectionObserver(([entry]) => {
+  heroVisible = entry.isIntersecting
+  scheduleIdleBlink()
+}, { threshold: .45 }).observe(sky)
+document.addEventListener('visibilitychange', scheduleIdleBlink)
+reduceHeroMotion.addEventListener('change', scheduleIdleBlink)
 
 function smoothstep(value) {
   const t = Math.max(0, Math.min(1, value))
@@ -39,13 +88,13 @@ function render(time) {
   const catchDevice = smoothstep((progress - .12) / .42)
   const handoff = smoothstep((progress - .27) / .22)
   const lowerHand = smoothstep((progress - .40) / .24)
-  const press = smoothstep((progress - .58) / .10) - smoothstep((progress - .71) / .12)
   floatingHome.disabled = handoff >= .5
   heldHome.disabled = handoff < .5
+  activeDevice = heldHome.disabled ? floating : held
   if (progress < .52) didScrollPress = false
-  if (progress >= .65 && progress < .82 && !didScrollPress) {
+  if (progress >= .65 && progress < .95 && !didScrollPress) {
     didScrollPress = true
-    blink(held)
+    pressHome(held)
   }
   const bob = Math.sin(time / 820) * 5 * (1 - settle)
 
@@ -55,8 +104,7 @@ function render(time) {
   floating.style.opacity = 1 - handoff
   floating.style.transform = `translate(-50%, calc(-50% + ${bob}px)) rotate(${-10 * (1 - settle)}deg)`
   held.style.opacity = handoff
-  held.style.transform = `translate(-48%, calc(${-41 + 21 * (1 - catchDevice)}% + ${handOffset * lowerHand}px)) scale(${1 - .012 * press})`
-  glow.style.opacity = .7 * press
+  held.style.transform = `translate(-48%, calc(${-41 + 21 * (1 - catchDevice)}% + ${handOffset * lowerHand}px))`
   activation.style.opacity = smoothstep((progress - .48) / .13) * (1 - smoothstep((progress - .9) / .10))
 
   if (progress < .34 && !document.hidden) schedule()
@@ -69,12 +117,13 @@ function schedule() {
 function resize() {
   document.documentElement.classList.toggle('has-motion', !staticHero.matches)
   if (staticHero.matches) {
-    for (const element of [title, copy, floating, held, glow, activation]) {
+    for (const element of [title, copy, floating, held, activation]) {
       element.removeAttribute('style')
     }
     copy.inert = false
     floatingHome.disabled = false
     heldHome.disabled = true
+    activeDevice = floating
   }
   stickyTop = parseFloat(getComputedStyle(sky).top) || 0
   handOffset = Math.max(0, sky.offsetHeight - held.offsetTop - held.offsetWidth * .59 + 12)
