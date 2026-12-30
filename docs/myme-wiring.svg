@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" role="img" aria-labelledby="title description">
+  <title id="title">MyMe hardware connections</title>
+  <desc id="description">The microphone and speaker connect to the Pi. UART A links the Pi and primary ESP32-S3. UART B links the Pi and optional mirror. The Home button goes to the primary. Each ESP32-S3 drives its own GC9A01A screen over SPI.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L8 4L0 8Z" fill="#3d74aa"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #16324d; }
+      .heading { font-size: 27px; font-weight: 700; }
+      .node { fill: white; stroke: #adc9e2; stroke-width: 2; }
+      .name { font-size: 19px; font-weight: 650; }
+      .detail { font-size: 15px; fill: #435e77; }
+      .link { fill: none; stroke: #3d74aa; stroke-width: 2.5; marker-end: url(#arrow); }
+      .duplex { marker-start: url(#arrow); }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1038" height="418" rx="24" fill="#f0f7fd" stroke="#adc9e2" stroke-width="2"/>
+  <text class="heading" x="34" y="52">MyMe hardware connections</text>
+
+  <rect class="node" x="34" y="115" width="166" height="56" rx="10"/>
+  <rect class="node" x="34" y="249" width="166" height="56" rx="10"/>
+  <rect class="node" x="267" y="152" width="206" height="116" rx="14"/>
+  <rect class="node" x="639" y="106" width="190" height="74" rx="12"/>
+  <rect class="node" x="639" y="240" width="190" height="74" rx="12"/>
+  <rect class="node" x="914" y="115" width="94" height="56" rx="10"/>
+  <rect class="node" x="914" y="249" width="94" height="56" rx="10"/>
+  <rect class="node" x="639" y="56" width="190" height="34" rx="10"/>
+
+  <path class="link" d="M200 143H233V183H267"/>
+  <path class="link" d="M267 237H233V277H200"/>
+  <path class="link duplex" d="M473 182H516V143H639"/>
+  <path class="link duplex" d="M473 238H516V277H639"/>
+  <path class="link" d="M829 143H914"/>
+  <path class="link" d="M829 277H914"/>
+  <path class="link" d="M734 90V106"/>
+
+  <g text-anchor="middle">
+    <text class="name" x="117" y="150">USB microphone</text>
+    <text class="name" x="117" y="284">USB audio out</text>
+    <text class="name" x="370" y="206">Raspberry Pi 5</text>
+    <text class="detail" x="370" y="230">Local voice and storage</text>
+    <text class="name" x="734" y="140">Primary ESP32-S3</text>
+    <text class="detail" x="734" y="161">Controls and status</text>
+    <text class="name" x="734" y="274">Mirror ESP32-S3</text>
+    <text class="detail" x="734" y="295">Optional status display</text>
+    <text class="detail" x="961" y="149">GC9A01A</text>
+    <text class="detail" x="961" y="283">GC9A01A</text>
+    <text class="detail" x="734" y="79">Home button</text>
+    <text class="detail" x="557" y="132">UART A</text>
+    <text class="detail" x="557" y="266">UART B</text>
+    <text class="detail" x="872" y="131">SPI</text>
+    <text class="detail" x="872" y="265">SPI</text>
+  </g>
+</svg>

@@ -86,16 +86,7 @@ The Git LFS files in `models/` contain the default chat, recall, voice and ASR p
 
 Start with a Raspberry Pi 5 running 64-bit Raspberry Pi OS, a supported USB microphone and speaker, one ESP32-S3 DevKitC-1, a GC9A01A display, and a momentary button. Add a second ESP32-S3 and display for mirrored status. Two separate 3.3 V USB-to-UART adapters on the Pi give each board a dedicated serial connection. Power the Pi and ESP32 boards through their intended power inputs.
 
-```mermaid
-flowchart LR
-  MIC[USB microphone] --> PI[Raspberry Pi 5]
-  PI --> SPK[USB audio output]
-  PI <-->|UART A · controls and status| A[Primary ESP32-S3]
-  PI <-->|UART B · status and link management| B[Optional mirror ESP32-S3]
-  BTN[Home button] --> A
-  A -->|SPI| TFT1[GC9A01A]
-  B -->|SPI| TFT2[GC9A01A]
-```
+![MyMe wiring. The microphone and audio output connect to the Pi. Each ESP32-S3 has its own UART link and SPI display. The Home button connects to the primary ESP32-S3.](docs/myme-wiring.svg)
 
 | Connection | ESP32-S3 GPIO | Other end |
 | --- | --- | --- |

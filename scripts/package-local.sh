@@ -12,7 +12,7 @@ make_package() {
     for source in engine/*.cpp engine/*.h; do
         [ ! -f "$source" ] || set -- "$@" "$source"
     done
-    zip -q -r "$file" LICENSE NOTICE README.md docs/guide.md docs/architecture.md docs/local-context.md docs/tinyasr-benchmark.md docs/myme-desk.webp docs/myme-workbench.webp assets/FLUENT-LICENSE assets/README.md engine/*.py engine/native/tinyasr engine/greetings.npz engine/public_topics.gz engine/README.md engine/*requirements.txt "$@" -x '*.DS_Store' '*__pycache__*'
+    zip -q -r "$file" LICENSE NOTICE README.md docs/guide.md docs/architecture.md docs/local-context.md docs/tinyasr-benchmark.md docs/myme-desk.webp docs/myme-workbench.webp docs/myme-wiring.svg assets/FLUENT-LICENSE assets/README.md engine/*.py engine/native/tinyasr engine/greetings.npz engine/public_topics.gz engine/README.md engine/*requirements.txt "$@" -x '*.DS_Store' '*__pycache__*'
     unzip -tq "$file"
 }
 make_package mac-arm64 Setup-Mac.command Try-Pi.command Try-Moonshine.command docs/pi-timing.md bin/macos/MyMe.app scripts/fetch_moon_stream.py scripts/build_moon_lowmem.py scripts/moon_phased.patch
