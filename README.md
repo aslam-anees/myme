@@ -19,7 +19,9 @@ cd myme
 git lfs pull
 ```
 
-Install current stable Rust, Python 3.11, Git and CMake. Setup needs internet access. **The desktop microphone and public search can start enabled.** Nearby speech can enter encrypted history. Get consent before opening the app. For a private first run, set `MYME_AMBIENT=0` and `MYME_WEB=0` in the launch environment. Search providers can see approved terms and your IP address.
+Install current stable Rust, Python 3.11, Git and CMake. Setup needs internet access. **Desktop listening starts on by default.** Nearby speech can enter encrypted history. Get consent before opening the app. Public search starts off. You can enable it in the Home menu. Providers can see approved terms and your IP address.
+
+To start with nearby listening paused and block runtime web requests, set `MYME_AMBIENT=0` and `MYME_WEB=0` in the app’s environment. On macOS, use the direct launch command below after setup. For setup without an automatic app launch, run `python3.11 engine/prepare.py` on macOS or `py -3.11 engine/prepare.py` on Windows.
 
 ### Apple silicon
 
@@ -49,21 +51,21 @@ The display and engine executables live together in `bin/windows`. Keep the repo
 
 ### Raspberry Pi and ESP32
 
-Use 64-bit Raspberry Pi OS Lite, a C++ toolchain, Python 3.11 with venv, PortAudio and libseccomp2. Configure audio and serial devices first. Build on the Pi or use a matching ARM64 build host. The 1 GB target is experimental.
+Use 64-bit Raspberry Pi OS Lite, a C++ toolchain, Python 3.11 with venv, PortAudio and libseccomp2. Configure audio and serial devices first. Run setup on the Pi. Build the Rust binaries there or copy them from a matching ARM64 Linux host. The 1 GB target is experimental.
 
 ```sh
 MYME_STAGED=1 python3.11 engine/prepare.py
 cargo build --locked --release --no-default-features --bins
 mkdir -p bin/pi5
 cp target/release/myme-engine target/release/myme-uart bin/pi5/
-bin/pi5/myme-engine --check-voice
+MYME_STAGED=1 bin/pi5/myme-engine --check-voice
 ```
 
-Install PlatformIO on the flashing host. Build both displays with `pio run -d firmware`. Follow [pairing and wiring](docs/local-context.md#two-displays) before starting `scripts/pi-device.sh`. The Pi processes audio, runs the models and owns the vault. One ESP32-S3 accepts input and the second mirrors status. The launcher disables public search and starts with ambient capture off.
+Use Linux or macOS for the USB pairing script. Install PlatformIO on the flashing host. Build both displays with `pio run -d firmware`. Follow [pairing and wiring](docs/local-context.md#two-displays) before starting `scripts/pi-device.sh`. The Pi processes audio, runs the models and owns the vault. One ESP32-S3 accepts input and the second mirrors status. The launcher disables public search and starts with ambient capture off.
 
 ### Run and verify
 
-Hold the red Home button or Space for 450 ms. Wait for Listening. Ask “What is a gripper?” and then “What did I just ask?” Hold again to end live chat. Escape goes back. The desktop uses TinyASR after setup. On a configured Mac, use `./Try-Pi.command` for staged simulation. Simulation cannot establish board latency.
+On desktop, hold the red Home button or Space for 450 ms. Wait for Listening. Ask “What is a gripper?” and then “What did I just ask?” Hold again to end live chat. Escape goes back. The desktop uses TinyASR after setup. On a configured Mac, use `./Try-Pi.command` for staged simulation. Simulation cannot establish board latency.
 
 Use the [verification commands](docs/local-context.md#verification) with the private Python interpreter under `~/Library/Application Support/MyMe/private/venv/bin/python`, `%LOCALAPPDATA%\MyMe\private\venv\Scripts\python.exe` or `~/.local/share/MyMe/private/venv/bin/python`. Set `MYME_TEST_QWEN=1` to include real chat inference. Package built binaries with `sh scripts/package-local.sh mac-arm64`, `windows-x64` or `pi5` on a Unix host. Packages require setup. Never distribute your private runtime directory.
 
@@ -84,19 +86,19 @@ The Git LFS files in `models/` contain the default chat, recall, voice and ASR p
 
 *Illustrative single-display workbench. Wire the actual boards using the schematic below and their pin labels.*
 
-Start with a Raspberry Pi 5 running 64-bit Raspberry Pi OS, a supported USB microphone and speaker, one ESP32-S3 DevKitC-1, a GC9A01A display, and a momentary button. Add a second ESP32-S3 and display for mirrored status. Two separate 3.3 V USB-to-UART adapters on the Pi give each board a dedicated serial connection. Power the Pi and ESP32 boards through their intended power inputs.
+Start with a Raspberry Pi 5 running 64-bit Raspberry Pi OS, a supported USB microphone and speaker, one ESP32-S3 DevKitC-1, a GC9A01A display, and a momentary button. For mirrored status, add a second ESP32-S3, display and pairing button. Use one dedicated 3.3 V USB-to-UART adapter per board. Power the Pi and ESP32 boards through their intended power inputs.
 
-![MyMe wiring. The microphone and audio output connect to the Pi. Each ESP32-S3 has its own UART link and SPI display. The Home button connects to the primary ESP32-S3.](docs/myme-wiring.svg)
+![MyMe wiring. The microphone and audio output connect to the Pi. Each ESP32-S3 has its own UART link and SPI display. Home connects to the primary board. The mirror has a pairing button.](docs/myme-wiring.svg)
 
 | Connection | ESP32-S3 GPIO | Other end |
 | --- | --- | --- |
 | SPI clock, MOSI | 12, 11 | Display SCK, SDA/MOSI |
 | Display control | 10, 9, 8 | Display CS, DC, RST |
-| Home button | 4 | Momentary switch to GND |
+| Home / pairing | 4 | Momentary switch to GND on each board. The mirror uses it only for pairing. |
 | Host serial RX, TX | 17, 18 | Adapter TX, RX, respectively |
 | Serial reference | GND | Adapter GND |
 
-Use 3.3 V UART logic and connect ground. Leave the adapter’s power pin disconnected if each board is separately powered. Check the display breakout’s VCC and backlight requirements before wiring. Pair over the board’s USB console, then connect the operational UART. See [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html) and the [two-display pairing and launch guide](docs/local-context.md#two-displays).
+Use 3.3 V UART logic and connect ground. Leave the adapter’s power pin disconnected if each board is separately powered. Check the display breakout’s VCC and backlight requirements before wiring. Pair each board over its USB console, then connect the operational UART at 115200 baud (8N1). Set `MYME_UART` and, for two displays, `MYME_MIRROR_UART` to the actual adapter paths. See [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html) and the [two-display pairing and launch guide](docs/local-context.md#two-displays).
 
 | To build or modify | Start here |
 | --- | --- |

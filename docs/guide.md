@@ -4,7 +4,7 @@
 
 MyMe uses [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) for English speech. Setup verifies the INT4 pack and builds the native CPU library. Run Setup again after upgrading. Use `./Try-Pi.command` for staged simulation or `./Try-Moonshine.command` for the explicitly installed legacy backend.
 
-**The microphone opens at startup.** Nearby speech is transcribed on device while MyMe is idle. The orange indicator shows microphone use. Let people nearby know before using it. Press **Action** or choose **Pause listening** to pause until resumed or restarted. Set `MYME_AMBIENT=0` to start paused. Hold Home or use Talk for spoken responses. Alerts and voice selection are silent.
+**Desktop listening starts on by default.** Nearby speech is transcribed on device while MyMe is idle. The orange indicator shows microphone use. Let people nearby know before using it. Press **Action** or choose **Pause listening** to pause until resumed or restarted. Set `MYME_AMBIENT=0` to start paused. Hold Home or use Talk for spoken responses. Alerts and voice selection are silent.
 
 On this Mac, open `bin/macos/MyMe.app`. For another computer, use the local platform package or build from source. Run Setup once and grant microphone access for local transcription. There is no API key.
 
@@ -28,7 +28,7 @@ Triple-click the upper Home key to toggle the camera. Opening the camera alone s
 
 ### Public reads
 
-**Public web search** starts on for voice turns. Use the desktop Home menu to switch it off for this run, or set `MYME_WEB=0` before launch to disable runtime web reads, including manual refresh. Close and reopen after installing a new build. Live Debug shows the selected query and source.
+**Public web search** starts off by default. Enable it in the desktop Home menu for this run, set `MYME_WEB=1` to start with it enabled, or set `MYME_WEB=0` before launch to disable runtime web reads, including manual refresh. Close and reopen after installing a new build. Live Debug shows the selected query and source.
 
 The desktop Search box uses the same filter for typed and dictated searches and displays results inside MyMe. Check a destination before opening external links.
 

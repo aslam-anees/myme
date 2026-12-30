@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" role="img" aria-labelledby="title description">
   <title id="title">MyMe hardware connections</title>
-  <desc id="description">The microphone and speaker connect to the Pi. UART A links the Pi and primary ESP32-S3. UART B links the Pi and optional mirror. The Home button goes to the primary. Each ESP32-S3 drives its own GC9A01A screen over SPI.</desc>
+  <desc id="description">The microphone and speaker connect to the Pi. UART A links the Pi and primary ESP32-S3. UART B links the Pi and optional mirror. The primary uses Home for control and pairing. The mirror button is for pairing only. Each ESP32-S3 drives its own GC9A01A screen over SPI.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L8 4L0 8Z" fill="#3d74aa"/>
@@ -34,6 +34,8 @@
   <path class="link" d="M829 143H914"/>
   <path class="link" d="M829 277H914"/>
   <path class="link" d="M734 90V106"/>
+  <rect class="node" x="639" y="330" width="190" height="34" rx="10"/>
+  <path class="link" d="M734 330V314"/>
 
   <g text-anchor="middle">
     <text class="name" x="117" y="150">USB microphone</text>
@@ -46,7 +48,8 @@
     <text class="detail" x="734" y="295">Optional status display</text>
     <text class="detail" x="961" y="149">GC9A01A</text>
     <text class="detail" x="961" y="283">GC9A01A</text>
-    <text class="detail" x="734" y="79">Home button</text>
+    <text class="detail" x="734" y="79">Home / pairing</text>
+    <text class="detail" x="734" y="353">Pairing only</text>
     <text class="detail" x="557" y="132">UART A</text>
     <text class="detail" x="557" y="266">UART B</text>
     <text class="detail" x="872" y="131">SPI</text>

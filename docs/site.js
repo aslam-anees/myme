@@ -153,12 +153,24 @@ featureDemo.querySelector('.demo-search button').addEventListener('click', () =>
 
 const offline = featureDemo.querySelector('[name="offline"]')
 const publicSearch = featureDemo.querySelector('[name="public-search"]')
+const microphone = featureDemo.querySelector('[name="microphone"]')
+const privacyStatus = offline.closest('.demo-panel').querySelector('.demo-status')
+const voiceStatus = featureDemo.querySelector('.demo-status')
+
+function updateDemo() {
+  offline.checked = !publicSearch.checked
+  privacyStatus.textContent = publicSearch.checked ? '● Web enabled' : '● On-device'
+  voiceStatus.textContent = microphone.checked ? '● Listening' : '● Paused'
+  featureDemo.classList.toggle('mic-paused', !microphone.checked)
+  syncWaveform()
+}
+
 offline.addEventListener('change', () => {
-  if (offline.checked) publicSearch.checked = false
+  publicSearch.checked = !offline.checked
+  updateDemo()
 })
-publicSearch.addEventListener('change', () => {
-  if (publicSearch.checked) offline.checked = false
-})
+publicSearch.addEventListener('change', updateDemo)
+microphone.addEventListener('change', updateDemo)
 
 const wave = featureDemo.querySelector('.demo-wave')
 const heights = [8, 13, 19, 25, 21, 35, 52, 63, 59, 43, 56, 83, 94, 71, 87, 100, 89, 63, 56, 80, 84, 62, 48, 38, 44, 32, 21, 16, 12, 9]
@@ -172,20 +184,25 @@ heights.forEach((height, index) => {
 const waveform = featureDemo.querySelector('.demo-audio')
 const timer = featureDemo.querySelector('.demo-time')
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
-let waveformPlayed = false
+let waveformVisible = false
+let seconds = 0
+let playback
 
-const waveformObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting || waveformPlayed || motionPreference.matches) return
-  waveformPlayed = true
-  featureDemo.classList.add('is-playing')
-  let seconds = 0
-  const playback = setInterval(() => {
+function syncWaveform() {
+  const active = waveformVisible && seconds < 5 && microphone.checked && !motionPreference.matches
+  featureDemo.classList.toggle('is-playing', active)
+  clearInterval(playback)
+  if (!active) return
+  playback = setInterval(() => {
     seconds += 1
     timer.textContent = `0:0${seconds}`
-    if (seconds === 5 || motionPreference.matches) {
-      clearInterval(playback)
-      featureDemo.classList.remove('is-playing')
-    }
+    if (seconds === 5) syncWaveform()
   }, 1000)
-}, { threshold: .5 })
-waveformObserver.observe(waveform)
+}
+
+updateDemo()
+motionPreference.addEventListener('change', syncWaveform)
+new IntersectionObserver(([entry]) => {
+  waveformVisible = entry.intersectionRatio >= .5
+  syncWaveform()
+}, { threshold: .5 }).observe(waveform)

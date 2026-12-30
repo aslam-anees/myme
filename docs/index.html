@@ -8,8 +8,8 @@
   <meta name="description" content="An open-source voice companion. Talk, remember and build with local AI on a desktop or Raspberry Pi.">
   <link rel="icon" type="image/png" sizes="32x32" href="myme-favicon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="myme-favicon.svg">
-  <link rel="stylesheet" href="site.css?v=tinyasr">
-  <script src="site.js?v=open-hand" defer></script>
+  <link rel="stylesheet" href="site.css?v=voice-2">
+  <script src="site.js?v=voice-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#features">Skip to features</a>
@@ -46,8 +46,8 @@
           <div class="wrist-blend" aria-hidden="true"></div>
         </div>
         <div class="hero-copy">
-          <p>A local voice companion for the things you want to ask, do, and remember.</p>
-          <a class="button" href="#inside">Meet MyMe <span aria-hidden="true">↓</span></a>
+          <p>A voice companion that runs on your computer or Raspberry Pi.</p>
+          <a class="button" href="#features">Meet MyMe <span aria-hidden="true">↓</span></a>
         </div>
         <p class="activation"><span></span> Press Home to wake MyMe</p>
       </div>
@@ -57,12 +57,12 @@
       <div class="why-heading">
         <p>WHY MYME</p>
         <h2 id="why-heading">A voice of your own.</h2>
-        <p>Talk naturally, remember what matters, and stay in control.</p>
+        <p>Try the examples below. Everything here stays in your browser.</p>
       </div>
       <div class="feature-demo">
         <article class="demo-card">
           <h3><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 9v1a7 7 0 0 0 14 0V9m-7 8v5m-3 0h6"/></svg></span> Talk naturally</h3>
-          <p>Hold Home to start a conversation, hear replies aloud, and interrupt anytime.</p>
+          <p>Hold Home to talk. Hear Priya reply, and interrupt when you like.</p>
           <div class="demo-panel">
             <header>Voice conversation <span class="demo-status">● Listening</span></header>
             <div class="demo-quote"><small>You</small><p>“What’s on my list today?”</p></div>
@@ -90,7 +90,7 @@
         </article>
         <article class="demo-card">
           <h3><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/></svg></span> Choose what goes online</h3>
-          <p>Keep speech and recall offline, enabling public search only when you need it.</p>
+          <p>Speech and memory stay local. Turn on public search when you need it.</p>
           <div class="demo-panel">
             <header>Privacy controls <span class="demo-status">● On-device</span></header>
             <label class="demo-switch"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Offline mode</span><input type="checkbox" role="switch" name="offline" checked></label>
@@ -101,21 +101,16 @@
       </div>
     </section>
 
-    <section id="inside" class="wrap introduction">
-      <div class="section-heading">
-        <p class="eyebrow">Meet MyMe</p>
-        <h2>Say it out loud.</h2>
-        <p>Ask a question, set a reminder, or find something you told MyMe yesterday. Hold Home to start. Priya speaks the reply, and you can interrupt whenever you need to.</p>
-      </div>
+    <div id="inside" class="wrap introduction">
       <figure class="lifestyle">
         <img src="myme-desk.webp" alt="Concept image of titanium MyMe on a desk beside keys and a notebook" loading="lazy" width="1440" height="960">
       </figure>
-    </section>
+    </div>
 
     <section class="wrap everyday">
       <div class="section-heading">
         <p class="eyebrow">Everyday use</p>
-        <h2>One button. A lot to talk about.</h2>
+        <h2>What can you ask MyMe?</h2>
       </div>
       <div class="scenarios">
         <details name="scenarios" open>
@@ -129,7 +124,14 @@
           <summary>Find a detail</summary>
           <div class="scenario-content">
             <blockquote>“Where did I leave the spare keys?”</blockquote>
-            <p>MyMe searches local conversation history for related moments. You can put the question in your own words.</p>
+            <p>Qwen3 embeddings help find the conversation where you mentioned your keys, even if you used different words.</p>
+          </div>
+        </details>
+        <details name="scenarios">
+          <summary>Explore the camera view</summary>
+          <div class="scenario-content">
+            <blockquote>“What can you see?”</blockquote>
+            <p>Triple-click Home on desktop to open the camera. Ask about objects in view. MyMe processes the image locally and discards the frame.</p>
           </div>
         </details>
         <details name="scenarios">
@@ -147,7 +149,7 @@
         <div>
           <p class="eyebrow">On-device AI</p>
           <h2 id="local-heading">Your voice.<br>Local processing.</h2>
-          <p>After setup, speech recognition, memory search, and spoken replies can run offline. If you turn on public search, providers can see the query terms and your IP address.</p>
+          <p>TinyASR turns English speech into text. Qwen3.5 0.8B generates answers and Kitten TTS 2 Mini speaks them. All three run locally after setup.</p>
           <a href="https://github.com/aslam-anees/myme/blob/main/docs/architecture.md">Explore the architecture ↗</a>
         </div>
         <div class="hardware-image">
@@ -159,12 +161,12 @@
     <section class="wrap performance" id="performance" aria-labelledby="performance-heading">
       <div class="section-heading">
         <p class="eyebrow">Measured on Apple M4</p>
-        <h2 id="performance-heading">A smaller model. A quicker decode.</h2>
-        <p>MyMe uses Telegram’s TinyASR INT4 to turn English speech into text on the CPU. The same local pipeline uses Qwen3 for recall and Kitten for spoken replies.</p>
+        <h2 id="performance-heading">Faster speech recognition.</h2>
+        <p>On 32 generated English clips, Telegram’s TinyASR matched Moonshine Medium’s word error rate while using just 8% of its median decoding time.</p>
       </div>
       <dl class="performance-metrics">
         <div><dt>Median TinyASR decode per clip</dt><dd>23.6<span> ms</span></dd></div>
-        <div><dt>Median decode speedup in this replay</dt><dd>12.3<span>×</span></dd></div>
+        <div><dt>Speedup over Moonshine Medium</dt><dd>12.3<span>×</span></dd></div>
         <div><dt>Compressed INT4 speech model</dt><dd>31.9<span> MiB</span></dd></div>
       </dl>
       <figure class="decode-chart">
@@ -179,39 +181,9 @@
           <span class="decode-track" aria-hidden="true"><i style="--bar: 100%"></i></span>
           <strong>290.3 ms</strong>
         </div>
-        <p>Both scored 5.58% word error rate on 32 generated English clips. Timings cover warm recognition on cached audio. Live turn timing varies with capture, hardware, and reply length.</p>
+        <p>Both recognizers made 12 word edits across 215 words (5.58% word error rate). These medians measure warm recognition only. Live replies also take time to capture, generate and speak.</p>
         <a href="https://github.com/aslam-anees/myme/blob/main/docs/tinyasr-benchmark.md">See the benchmark and reproduce it <span aria-hidden="true">↗</span></a>
       </figure>
-    </section>
-
-    <section class="wrap capabilities" aria-labelledby="capabilities-heading">
-      <div class="section-heading">
-        <h2 id="capabilities-heading">Make it part of your day.</h2>
-      </div>
-      <div class="card-grid">
-        <article class="feature-card memory">
-          <p class="eyebrow">Local memory</p>
-          <h3>Pick up the thread</h3>
-          <p>Qwen3 embeddings help MyMe find related details even when your wording changes.</p>
-          <div class="example">“What did I say about the spare keys?”</div>
-        </article>
-        <article class="feature-card talk">
-          <p class="eyebrow">Voice and vision</p>
-          <h3>Talk about what you see</h3>
-          <p>Ask about the active desktop camera view. MyMe processes frames locally and keeps them in memory.</p>
-        </article>
-        <article class="feature-card reminders">
-          <p class="eyebrow">Notes and reminders</p>
-          <h3>Keep track of the small stuff</h3>
-          <p>Dictate a note or add something to a list. Ask for it later.</p>
-          <ul aria-label="Available actions"><li>Tasks</li><li>Shopping lists</li><li>Reminders</li><li>Timers</li></ul>
-        </article>
-        <article class="feature-card privacy">
-          <p class="eyebrow">Microphone controls</p>
-          <h3>Choose when to listen</h3>
-          <p>The orange indicator shows microphone use. Pause nearby listening from the controls. MyMe encrypts saved history.</p>
-        </article>
-      </div>
     </section>
 
     <section class="wrap faq" aria-labelledby="faq-heading">
@@ -222,8 +194,9 @@
       <div>
         <details><summary>Where can I run MyMe?</summary><p>Build the desktop version for Apple silicon or Windows x64, or try the Raspberry Pi prototype. See the <a href="https://github.com/aslam-anees/myme#quick-start">platform setup guide</a>.</p></details>
         <details><summary>Does it work offline?</summary><p>Yes, for local voice, recall, notes, and more after setup. Setup uses the internet to install dependencies. Current public information requires web access.</p></details>
+        <details><summary>When does MyMe listen or go online?</summary><p>Desktop listening starts on. Choose Pause listening to stop nearby transcription. Saved history is encrypted. Public search starts off. If enabled, providers can see the search terms and your IP address.</p></details>
         <details><summary>How do the two displays work?</summary><p>The Raspberry Pi runs the models and manages the vault. One ESP32 handles controls while a second can mirror status. Each has its own pairing key.</p></details>
-        <details><summary>Where are the models?</summary><p>The core Qwen chat, Qwen embedding, and Kitten TTS weights are in the repository through Git LFS. Setup verifies model checksums.</p></details>
+        <details><summary>Where are the models?</summary><p>Git LFS stores TinyASR, Qwen3.5 chat, Qwen3 embeddings and Kitten TTS in the repository. Setup verifies model checksums.</p></details>
       </div>
     </section>
 
@@ -235,7 +208,7 @@
       <div class="build-panel">
         <p class="eyebrow">Open source · Apache 2.0</p>
         <h2>Build your own MyMe.</h2>
-        <p>Try the desktop app or follow the Raspberry Pi and ESP32 guide to build a prototype.</p>
+        <p>Start with the desktop app or build the Raspberry Pi prototype with one or two ESP32 displays.</p>
         <a class="button" href="https://github.com/aslam-anees/myme#quick-start">Get MyMe on GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </section>
