@@ -46,6 +46,15 @@ class PrimaryTests(TestCase):
                     with patch.dict(os.environ, MYME_ASR=mode):
                         self.assertEqual(speech.asr_mode(), mode)
 
+    @patch.dict(os.environ, MYME_ASR="")
+    def test_installed_tinyasr_takes_priority_and_can_be_overridden(self):
+        from tinyasr_backend import TinyASR
+
+        with patch("tinyasr_backend.ready", return_value=True):
+            self.assertIs(speech.recognizer_class(), TinyASR)
+            with patch.dict(os.environ, MYME_ASR="moon"):
+                self.assertIs(speech.recognizer_class(), speech.Moonshine)
+
     @patch.dict(os.environ, MYME_ASR="moon-small")
     def test_no_retry_even_for_blank_long_turn(self):
         with (

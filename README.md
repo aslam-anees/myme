@@ -4,11 +4,13 @@ An open-source voice companion for your desktop or a Raspberry Pi. Hold Home, as
 
 [Product page](https://aslam-anees.github.io/myme/) · [Controls and examples](docs/guide.md) · [Architecture](docs/architecture.md) · [Hardware and retrieval](docs/local-context.md)
 
-<img src="docs/myme-listening.png" width="300" alt="MyMe simulator listening with the microphone indicator lit">
+<img src="docs/myme-desk.webp" width="820" alt="MyMe device concept beside a notebook and keys">
+
+*Product concept. The desktop simulator and Raspberry Pi prototype are available to build today.*
 
 ## Quick start
 
-Use Git LFS for the three core models (about 986 MB). Setup verifies SHA-256 before caching weights in your account. A source-only checkout can fetch them from the pinned upstream revisions instead. Allow additional space for the Python environment, auxiliary models and builds.
+Use Git LFS for the four core models (about 1 GB). Setup verifies SHA-256 before caching weights in your account. A source-only checkout can fetch them from the pinned upstream revisions instead. Allow additional space for the Python environment, auxiliary models and builds.
 
 ```sh
 git lfs install
@@ -61,7 +63,7 @@ Install PlatformIO on the flashing host. Build both displays with `pio run -d fi
 
 ### Run and verify
 
-Hold the red Home button or Space for 450 ms. Wait for Listening. Ask “What is a gripper?” and then “What did I just ask?” Hold again to end live chat. Escape goes back. For desktop speed on a configured Mac use `./Try-Moonshine.command`. For staged simulation use `./Try-Pi.command`. Simulation cannot establish board latency.
+Hold the red Home button or Space for 450 ms. Wait for Listening. Ask “What is a gripper?” and then “What did I just ask?” Hold again to end live chat. Escape goes back. The desktop uses TinyASR after setup. On a configured Mac, use `./Try-Pi.command` for staged simulation. Simulation cannot establish board latency.
 
 Use the [verification commands](docs/local-context.md#verification) with the private Python interpreter under `~/Library/Application Support/MyMe/private/venv/bin/python`, `%LOCALAPPDATA%\MyMe\private\venv\Scripts\python.exe` or `~/.local/share/MyMe/private/venv/bin/python`. Set `MYME_TEST_QWEN=1` to include real chat inference. Package built binaries with `sh scripts/package-local.sh mac-arm64`, `windows-x64` or `pi5` on a Unix host. Packages require setup. Never distribute your private runtime directory.
 
@@ -72,9 +74,49 @@ Use the [verification commands](docs/local-context.md#verification) with the pri
 | Conversation | [Peymandc Qwen3.5 0.8B V2](https://huggingface.co/Peymandc/Qwen3.5-0.8B-Uncensored-Peymandc-V2-GGUF), Q4_K_M | Set `MYME_CHAT_MODEL=1.7b` at setup and launch for desktop Qwen3 1.7B. Staged mode keeps 0.8B. |
 | Recall | [Qwen3-Embedding 0.6B](https://huggingface.co/Jgriosanz/Qwen3-Embedding-0.6B-Q4_K_M-GGUF), Q4_K_M | `MYME_EMBEDDING_MODEL` selects a compatible local GGUF. Lexical ranking covers unavailable embeddings. |
 | Voice | [Kitten TTS 2 Mini](https://huggingface.co/KittenML/kitten-tts-2-mini), INT4 ONNX, Priya | Serena, Grace and Danny. Priya uses the Hindi voice style with English phonemes. ONNX Runtime needs no PyTorch. |
-| Recognition | Moonshine Streaming Medium on Apple silicon and Pi, Tiny fallback | See [recognition experiments](docs/asr-comparison.md) before changing runtime or memory budgets. |
+| Recognition | [Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), INT4, English decoding | Run setup and launch with `MYME_ASR=moon-medium` on a supported ARM64 host to compare the legacy recognizer. |
 
-The Git LFS files in `models/` contain the first three rows' default models. Setup downloads the recognizer, speaker, camera and other auxiliary assets separately. For alternate models, check the chat template, tokenizer, embedding pooling, license, memory and latency before shipping. Small models can invent details. Verify consequential answers against original sources.
+The Git LFS files in `models/` contain the default chat, recall, voice and ASR packs. Setup downloads speaker, camera and other auxiliary assets separately. For alternate models, check the chat template, tokenizer, embedding pooling, license, memory and latency before shipping. Small models can invent details. Verify consequential answers against original sources.
+
+## Build the hardware prototype
+
+<img src="docs/myme-workbench.webp" width="820" alt="Workbench concept with a Raspberry Pi, two ESP32 boards and round screens">
+
+*Illustrative workbench. Wire the actual boards using the schematic below and their pin labels.*
+
+Start with a Raspberry Pi 5 running 64-bit Raspberry Pi OS, a supported USB microphone and speaker, one ESP32-S3 DevKitC-1, a GC9A01A display, and a momentary button. Add a second ESP32-S3 and display for mirrored status. Two separate 3.3 V USB-to-UART adapters on the Pi give each board a dedicated serial connection. Power the Pi and ESP32 boards through their intended power inputs.
+
+```mermaid
+flowchart LR
+  MIC[USB microphone] --> PI[Raspberry Pi 5]
+  PI --> SPK[USB audio output]
+  PI <-->|UART A · controls and status| A[Primary ESP32-S3]
+  PI <-->|UART B · status and link management| B[Optional mirror ESP32-S3]
+  BTN[Home button] --> A
+  A -->|SPI| TFT1[GC9A01A]
+  B -->|SPI| TFT2[GC9A01A]
+```
+
+| Connection | ESP32-S3 GPIO | Other end |
+| --- | --- | --- |
+| SPI clock, MOSI | 12, 11 | Display SCK, SDA/MOSI |
+| Display control | 10, 9, 8 | Display CS, DC, RST |
+| Home button | 4 | Momentary switch to GND |
+| Host serial RX, TX | 17, 18 | Adapter TX, RX, respectively |
+| Serial reference | GND | Adapter GND |
+
+Use 3.3 V UART logic and connect ground. Leave the adapter’s power pin disconnected if each board is separately powered. Check the display breakout’s VCC and backlight requirements before wiring. Pair over the board’s USB console, then connect the operational UART. See [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html) and the [two-display pairing and launch guide](docs/local-context.md#two-displays).
+
+| To build or modify | Start here |
+| --- | --- |
+| Board firmware and UART settings | [Sketch](firmware/myme/myme.ino), [PlatformIO environments](firmware/platformio.ini) |
+| Pairing and Pi gateway | [Pairing script](scripts/pair-device.py), [Pi launcher](scripts/pi-device.sh), [UART gateway](src/bin/myme-uart.rs) |
+| Local speech pipeline | [TinyASR adapter](engine/tinyasr_backend.py), [capture and synthesis](engine/speech.py), [voice worker](engine/worker.py) |
+| Recall and on-disk data | [Retriever](engine/recall.py), [vault](src/vault.rs) |
+
+## Measured speech recognition
+
+On an Apple M4, TinyASR decoded 32 generated English clips in a median **23.6 ms** per clip. Moonshine Medium took **290.3 ms** under the same turn-level replay. Both made 12 word edits across 215 reference words (**5.58% WER**). These are warm recognizer timings with generated Priya audio. Microphone capture, turn detection, answer generation and playback are outside the timing window. See the [benchmark setup and results](docs/tinyasr-benchmark.md).
 
 ## Security and licensing
 

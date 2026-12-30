@@ -806,8 +806,7 @@ def handle(models, request, stop):
         question = models.ears.transcribe(sample.astype("f"))
     else:
         from speech import Whistle
-        from moon_stream import PrimarySmall
-        if isinstance(getattr(models, "ears", None), PrimarySmall):
+        if hasattr(getattr(models, "ears", None), "set_title"):
             models.ears.set_title(*recognition_context(request))
             models.ears.vocabulary(hints)
         if isinstance(getattr(models, "ears", None), Whistle):

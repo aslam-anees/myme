@@ -23,6 +23,7 @@ done
 for f in "$ROOT"/engine/greetings.npz "$ROOT"/engine/public_topics.gz "$ROOT"/engine/*.py "$ROOT"/engine/*.cpp "$ROOT"/engine/*.h "$ROOT"/engine/*.json "$ROOT"/engine/*.pte "$ROOT"/engine/*requirements.txt "$ROOT"/engine/README.md; do
     [ ! -f "$f" ] || cp "$f" "$CONTENTS/Resources/engine/"
 done
+cp -R "$ROOT/engine/native" "$CONTENTS/Resources/engine/"
 cp "$ROOT/assets/FLUENT-LICENSE" "$CONTENTS/Resources/FLUENT-LICENSE"
 cat > "$CONTENTS/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

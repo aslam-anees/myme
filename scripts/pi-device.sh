@@ -6,7 +6,7 @@ export MYME_HOME="$PWD"
 export MYME_STAGED=1
 # Never add desktop timing delays on real hardware.
 export MYME_PI_SIM=0
-export MYME_ASR=moon-medium
+export MYME_ASR="${MYME_ASR:-tinyasr}"
 # Keep existing keys untouched. An explicit external key takes precedence.
 if [ -z "${MYME_KEY_FILE:-}" ] && [ -z "${MYME_SESSION_ONLY:-}" ]; then
     private="${MYME_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/MyMe}/private"

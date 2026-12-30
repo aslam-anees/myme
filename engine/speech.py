@@ -456,6 +456,10 @@ def asr_mode():
     override = os.getenv("MYME_ASR")
     if override:
         return override
+    from tinyasr_backend import ready
+
+    if ready(DATA, MODELS):
+        return "tinyasr"
     runtime = DATA / "moon-phased/moonshine_voice"
     lib = {"darwin": "libmoonshine.dylib", "linux": "libmoonshine.so"}.get(sys.platform)
     if lib and (runtime / lib).is_file() and (runtime / "__init__.py").is_file():
@@ -469,6 +473,10 @@ def asr_mode():
 
 def recognizer_class():
     mode = asr_mode()
+    if mode == "tinyasr":
+        from tinyasr_backend import TinyASR
+
+        return TinyASR
     if mode == "whistle":
         return Whistle
     if mode == "moon-medium":

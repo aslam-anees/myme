@@ -18,7 +18,7 @@ flowchart LR
       MIC[Microphone]
       LEAD[Ambient transcription\nSilero VAD · endpointing]
       AEC[WebRTC AEC3\nactual speaker reference]
-      ASR[Moonshine Streaming Medium]
+      ASR[TinyASR INT4 · English]
       WORDS[Encrypted vocabulary] --> ASR
       CAM[Explicit camera session] --> MIR[Local Mirage] -->|Object descriptions| CHAT
       ROUTE[Needle 3 · validated actions\nidentity · arithmetic · routing]
@@ -30,7 +30,7 @@ flowchart LR
       SPK -. playback reference .-> AEC
       ASR -->|voice only| ROUTE
       ASR -->|idle speech| INDEX[(Encrypted transcript index)]
-      INDEX -->|local recall| CHAT
+      INDEX -->|Qwen3 embedding retrieval| CHAT
       ROUTE -->|conversation and evidence selection| CHAT
       ROUTE -->|local action or answer| TTS
       CHAT --> TTS

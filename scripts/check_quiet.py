@@ -11,9 +11,9 @@ sys.path.insert(
         "MYME_TEST_ENGINE", str(Path(__file__).resolve().parents[1] / "engine")
     ),
 )
-from speech import Capture, InputIssue, Kokoro, make_recognizer, command_text  # noqa: E402
+from speech import Capture, InputIssue, Kitten, make_recognizer, command_text  # noqa: E402
 
-voice, ear = Kokoro(), make_recognizer()
+voice, ear = Kitten(), make_recognizer()
 
 
 def replay(sample):
@@ -31,7 +31,7 @@ for scale in (0.0001, 0.002, 0.02):
 print("Silence and three noise-only inputs rejected")
 failures = []
 for phrase in ["What time is it?", "Where are we currently?", "Hello"]:
-    s = voice.speak(phrase, "Heart")
+    s = voice.speak(phrase)
     x = np.interp(np.arange(0, len(s), 1.5), np.arange(len(s)), s)
     for peak in (0.5, 0.02, 0.004, 0.001, 0.0003):
         sample = np.pad(x / np.max(abs(x)) * peak, (4800, 16000 * 8)).astype("f")

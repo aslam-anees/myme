@@ -83,7 +83,7 @@ def main():
         model.is_file() and b"Raspberry Pi 5" in model.read_bytes()
     ):
         parser.error("Run on a Pi 5 or use --host-check for development only")
-    os.environ.update(MYME_STAGED="1", MYME_PI_SIM="0", MYME_ASR="moon-medium")
+    os.environ.update(MYME_STAGED="1", MYME_PI_SIM="0", MYME_ASR="tinyasr")
     ctx = mp.get_context("spawn")
     timings = {}
     for _ in range(args.runs):

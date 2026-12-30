@@ -2,3 +2,4 @@ models/** filter=lfs diff=lfs merge=lfs -text
 *.cmd text eol=crlf
 *.sh text eol=lf
 *.command text eol=lf
+engine/native/tinyasr/src/** linguist-vendored whitespace=-blank-at-eof

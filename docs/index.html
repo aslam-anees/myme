@@ -7,7 +7,7 @@
   <title>MyMe — A voice of your own</title>
   <meta name="description" content="An open-source voice companion. Talk, remember and build with local AI on a desktop or Raspberry Pi.">
   <link rel="icon" type="image/png" href="myme-icon.png">
-  <link rel="stylesheet" href="site.css?v=open-hand">
+  <link rel="stylesheet" href="site.css?v=tinyasr">
   <script src="site.js?v=open-hand" defer></script>
 </head>
 <body>
@@ -18,6 +18,7 @@
       <div class="nav-links">
         <a href="#inside">Device</a>
         <a href="#features">Features</a>
+        <a href="#performance">Performance</a>
         <a href="#build">Build</a>
         <a class="button button-small" href="https://github.com/aslam-anees/myme">GitHub <span aria-hidden="true">↗</span></a>
       </div>
@@ -154,6 +155,34 @@
       </div>
     </section>
 
+    <section class="wrap performance" id="performance" aria-labelledby="performance-heading">
+      <div class="section-heading">
+        <p class="eyebrow">Measured on Apple M4</p>
+        <h2 id="performance-heading">A smaller model. A quicker decode.</h2>
+        <p>MyMe uses Telegram’s TinyASR INT4 to turn English speech into text on the CPU. The same local pipeline uses Qwen3 for recall and Kitten for spoken replies.</p>
+      </div>
+      <dl class="performance-metrics">
+        <div><dt>Median TinyASR decode per clip</dt><dd>23.6<span> ms</span></dd></div>
+        <div><dt>Median decode speedup in this replay</dt><dd>12.3<span>×</span></dd></div>
+        <div><dt>Compressed INT4 speech model</dt><dd>31.9<span> MiB</span></dd></div>
+      </dl>
+      <figure class="decode-chart">
+        <figcaption>Same audio, two recognizers</figcaption>
+        <div class="decode-row">
+          <span>TinyASR INT4</span>
+          <span class="decode-track" aria-hidden="true"><i style="--bar: 8.13%"></i></span>
+          <strong>23.6 ms</strong>
+        </div>
+        <div class="decode-row">
+          <span>Moonshine Medium</span>
+          <span class="decode-track" aria-hidden="true"><i style="--bar: 100%"></i></span>
+          <strong>290.3 ms</strong>
+        </div>
+        <p>Both scored 5.58% word error rate on 32 generated English clips. Timings cover warm recognition on cached audio. Live turn timing varies with capture, hardware, and reply length.</p>
+        <a href="https://github.com/aslam-anees/myme/blob/main/docs/tinyasr-benchmark.md">See the benchmark and reproduce it <span aria-hidden="true">↗</span></a>
+      </figure>
+    </section>
+
     <section class="wrap capabilities" aria-labelledby="capabilities-heading">
       <div class="section-heading">
         <h2 id="capabilities-heading">Make it part of your day.</h2>
@@ -198,6 +227,10 @@
     </section>
 
     <section id="build" class="wrap build">
+      <figure class="build-workbench">
+        <img src="myme-workbench.webp" alt="Illustrative workbench with a Raspberry Pi, two ESP32 development boards and circular display modules" width="1320" height="880" loading="lazy">
+        <figcaption>Hardware layout illustration</figcaption>
+      </figure>
       <div class="build-panel">
         <p class="eyebrow">Open source · Apache 2.0</p>
         <h2>Build your own MyMe.</h2>

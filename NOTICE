@@ -13,3 +13,8 @@ KittenML, Kitten TTS 2 Mini INT4 ONNX, vocabulary and English/Hindi voices.
 https://huggingface.co/KittenML/kitten-tts-2-mini
 
 Separately downloaded models and software retain their upstream licenses.
+
+TinyASR native source and INT4 packs are distributed under Apache 2.0.
+Code revision and upstream license are recorded in engine/native/tinyasr.
+Model revision and checksums are pinned in engine/tinyasr_backend.py.
+https://huggingface.co/TelegramMessenger/TinyASR

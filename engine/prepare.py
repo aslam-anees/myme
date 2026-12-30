@@ -1,5 +1,6 @@
 """The only model download path. The voice worker runs entirely offline."""
 
+import gzip
 import hashlib
 import os
 import platform
@@ -70,6 +71,44 @@ def unpack(folder, kind, sha, files):
             temp.replace(dest)
 
 
+def prepare_tinyasr():
+    from tinyasr_backend import ASSETS, REVISION, library_path
+    base = f"https://huggingface.co/TelegramMessenger/TinyASR/resolve/{REVISION}/models/"
+    for name, sha in ASSETS.items():
+        archive = MODELS / "tinyasr" / name
+        target = archive.with_suffix("")
+        already_ready = target.is_file() and archive.is_file() and digest(archive) == sha
+        if already_ready:
+            continue
+        fetch(archive, base + name, sha)
+        with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+            temp = Path(folder) / target.name
+            with gzip.open(archive, "rb") as source, temp.open("wb") as output:
+                shutil.copyfileobj(source, output)
+            temp.replace(target)
+
+    dest = library_path()
+    sources = Path(__file__).with_name("native") / "tinyasr" / "src"
+    if dest.is_file() and dest.stat().st_mtime_ns >= max(
+        path.stat().st_mtime_ns for path in sources.rglob("*.rs")
+    ):
+        return
+    rustc = shutil.which("rustc") or Path.home() / ".cargo" / "bin" / (
+        "rustc.exe" if os.name == "nt" else "rustc"
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
+        temp = Path(folder) / dest.name
+        subprocess.run(
+            [str(rustc), "--edition=2024", "--crate-name", "tinyasr",
+             "--crate-type", "cdylib", "--cfg", 'feature="std"', "--cfg", 'feature="c-api"',
+             "-C", "opt-level=3", "-C", "panic=abort", str(sources / "lib.rs"),
+             "-o", str(temp)],
+            check=True,
+        )
+        temp.replace(dest)
+
+
 def models():
     from recall import MODEL_NAME, MODEL_REVISION
     fetch(
@@ -107,18 +146,19 @@ def models():
     base = "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/" + KITTEN_REVISION + "/"
     for filename, sha in KITTEN_FILES.items():
         fetch(KITTEN / filename, base + filename, sha)
-    unpack(
-        ASR,
-        "asr",
-        "9ec31b342d8fa3240c3b81b8f82e1cf7e3ac467c93ca5a999b741d5887164f8d",
-        {
-            "encoder_model.ort",
-            "decoder_model_merged.ort",
-            "tokens.txt",
-            "LICENSE",
-            "README.md",
-        },
-    )
+    if os.getenv("MYME_ASR", "").startswith("moon"):
+        unpack(
+            ASR,
+            "asr",
+            "9ec31b342d8fa3240c3b81b8f82e1cf7e3ac467c93ca5a999b741d5887164f8d",
+            {
+                "encoder_model.ort",
+                "decoder_model_merged.ort",
+                "tokens.txt",
+                "LICENSE",
+                "README.md",
+            },
+        )
     fetch(
         VAD,
         "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
@@ -207,6 +247,9 @@ if __name__ == "__main__":
         check=True,
     )
     models()
-    if (sys.platform, platform.machine()) in (("darwin", "arm64"), ("linux", "aarch64")):
+    prepare_tinyasr()
+    legacy_phased = os.getenv("MYME_ASR") in ("moon-small", "moon-medium", "moon-hybrid")
+    arm64_host = (sys.platform, platform.machine()) in (("darwin", "arm64"), ("linux", "aarch64"))
+    if legacy_phased and arm64_host:
         prepare_moon_medium(exe)
     subprocess.run([exe, Path(__file__).with_name("needle.py")], check=True)

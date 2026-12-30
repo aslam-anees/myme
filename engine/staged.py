@@ -308,7 +308,7 @@ def recognize_live(capture, stop, report=None, *, film=None, hints=()):
 
     mode = asr_mode()
     retained = None
-    with child("warm-asr", film if mode in ("moon-small", "moon-medium") else None) as pipe:
+    with child("warm-asr", film if mode in ("tinyasr", "moon-small", "moon-medium") else None) as pipe:
 
         if hints:
             pipe.send(('vocabulary',hints))
