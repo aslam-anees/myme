@@ -80,9 +80,9 @@ The Git LFS files in `models/` contain the default chat, recall, voice and ASR p
 
 ## Build the hardware prototype
 
-<img src="docs/myme-workbench.webp" width="820" alt="Workbench concept with a Raspberry Pi, two ESP32 boards and round screens">
+<img src="docs/myme-workbench.webp" width="820" alt="Workbench concept with a Raspberry Pi, one ESP32 board and a round screen">
 
-*Illustrative workbench. Wire the actual boards using the schematic below and their pin labels.*
+*Illustrative single-display workbench. Wire the actual boards using the schematic below and their pin labels.*
 
 Start with a Raspberry Pi 5 running 64-bit Raspberry Pi OS, a supported USB microphone and speaker, one ESP32-S3 DevKitC-1, a GC9A01A display, and a momentary button. Add a second ESP32-S3 and display for mirrored status. Two separate 3.3 V USB-to-UART adapters on the Pi give each board a dedicated serial connection. Power the Pi and ESP32 boards through their intended power inputs.
 
