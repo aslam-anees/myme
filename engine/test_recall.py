@@ -105,3 +105,58 @@ class RecallTests(unittest.TestCase):
             select_turn_context([], "question", None, stop, lead, 8)
             self.assertTrue(stop.is_set())
             emit.assert_called_once_with(8, "interrupt")
+
+    def test_session_boundaries_and_explicit_recall(self):
+        history = [
+            dict(role="user", text="I kept the keys by the vase", session=1, turn=3),
+            dict(role="assistant", text="Got it.", session=1, turn=3),
+        ]
+        self.assertEqual(select_context(history, "Tell me more", session=2), [])
+        self.assertEqual(select_context(history, "Tell me more", session=1), history)
+        self.assertEqual(select_context(history, "Where are the keys?", session=2), history)
+        for field in ("turn", "session"):
+            self.assertFalse(complete_pairs([history[0], dict(history[1], **{field: 4})]))
+
+    def test_stale_commands_and_unrelated_room_speech(self):
+        history = [
+            dict(role="user", text="Remember that my favorite drink is tea"),
+            dict(role="assistant", text="I'll remember that."),
+            dict(role="ambient", text="Cancel the meeting tomorrow"),
+            dict(role="memory", text="my favorite drink is coffee"),
+        ]
+        selected = select_context(history, "What is my favorite drink?")
+        self.assertEqual(len(selected), 1)
+        self.assertIn("coffee", selected[0]["text"])
+
+    def test_lexical_fallback_uses_lexical_threshold(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "encoder"
+            model.write_bytes(b"invalid")
+            def fail(*args, **kwargs):
+                raise ValueError("unavailable")
+            with patch("recall.model_path", return_value=model):
+                history = [dict(role="memory", text="The bicycle was behind the green garden shed")]
+                self.assertTrue(select_context(history, "Where did I leave my bicycle?", Retriever(encoder=fail)))
+
+    @unittest.skipUnless(os.getenv("MYME_TEST_QWEN") == "1", "requires installed GGUF")
+    def test_real_semantic_recall_after_restart(self):
+        texts = ["My spare keys are in the kitchen drawer.", "I left the car at the airport.",
+                 "The launch meeting moved to Friday.", "I prefer tea to coffee.", "Mars has two moons."]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "vectors.db"
+            archive = Archive(bytes(range(32)), path)
+            first = Retriever(archive)
+            for i, query in enumerate(("Where did I put the extra set of keys?", "Where did I park?",
+                                       "What day is the release meeting?", "Which drink do I prefer?")):
+                scores = first.rank(query, texts)
+                self.assertTrue(first.semantic)
+                self.assertEqual(scores.index(max(scores)), i)
+                self.assertGreater(max(scores), 0.4)
+            archive.db.close()
+            archive = Archive(bytes(range(32)), path)
+            second = Retriever(archive)
+            self.assertIsNotNone(second.cached(texts[1]))
+            selected = select_context([dict(role="memory", text=t) for t in texts], "Where did I park?", second)
+            self.assertIn("airport", selected[0]["text"])
+            self.assertFalse(select_context([dict(role="memory", text=t) for t in texts], "How do I bake bread?", second))
+            archive.db.close()

@@ -19,7 +19,7 @@ MAX_CANDIDATES = 32
 MAX_CACHE = 256
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = frozenset("a an the is are was were be to of in on for and or my i you me it that this what how why when where who about tell please do does did can could would should".split())
-_FOLLOWUP = re.compile(r"\b(?:it|its|they|them|their|that|those|previous|again|more|continue|why|next)\b|^(?:and|what about|how about|actually|yes|no)\b", re.I)
+_FOLLOWUP = re.compile(r"\b(?:it|its|they|them|their|that|those|previous|again|more|continue|go on|why|next)\b|^(?:and|what about|how about|actually|yes|no)\b", re.I)
 
 
 def words(text):
@@ -151,6 +151,8 @@ class Retriever:
         self.encoder = encoder
         self.cache = OrderedDict()
         self.cursor = 0
+        self.scope = None
+        self.semantic = False
 
     def clear(self):
         self.cache.clear()
@@ -201,12 +203,23 @@ class Retriever:
         return result
 
     def rank(self, query, texts, fact_count=0, stop=None):
+        self.semantic = False
+        if stop is not None and stop.is_set():
+            raise InterruptedError()
         if not texts or not model_path().is_file():
             return [lexical(query, text) for text in texts]
         try:
+            scope = identity()
+            if self.scope != scope:
+                self.cache.clear()
+                self.scope = scope
             # Score all previously indexed passages. Limit cold indexing work
             # per turn and gradually cover older history.
-            vectors = [self.cached(text) for text in texts]
+            vectors = []
+            for text in texts:
+                if stop is not None and stop.is_set():
+                    raise InterruptedError()
+                vectors.append(self.cached(text))
             missing = [i for i, v in enumerate(vectors) if v is None]
             split = len(texts) - fact_count
             priority = sorted(
@@ -232,6 +245,7 @@ class Retriever:
                 vectors[i] = vector
             while len(self.cache) > MAX_CACHE:
                 self.cache.popitem(last=False)
+            self.semantic = True
             return [
                 0.8 * cosine(q, v) + 0.2 * lexical(query, text) if v is not None
                 else 0.7 * lexical(query, text)
@@ -256,6 +270,9 @@ def complete_pairs(history):
         if role == "user":
             pending = message
         elif role == "assistant" and pending is not None:
+            if any(pending.get(k) != message.get(k) for k in ("session", "turn")):
+                pending = None
+                continue
             if message.get("interrupted"):
                 message = dict(message, text=message["text"] + " [Playback interrupted here.]")
             pairs.append((pending, message))
@@ -263,18 +280,28 @@ def complete_pairs(history):
     return pairs[-MAX_PAIRS:]
 
 
-def select_context(history, question, retriever=None, stop=None):
+def select_context(history, question, retriever=None, stop=None, session=None):
     """Keep recent complete turns, then retrieve older exchanges and saved facts."""
     pairs = complete_pairs([m for m in history if m.get("role") in ("user", "assistant")])
     facts = [m for m in history if m.get("role") == "memory"][:64]
     ambient = [m for m in history if m.get("role") == "ambient"][:2]
+    # Management commands and their readbacks can contain superseded or
+    # deleted facts. Only the active memory records are authoritative.
+    pairs = [(a, b) for a, b in pairs if not re.match(
+        r"^(?:please )?(?:remember that|forget|actually my|correction my|"
+        r"what (?:do you|have you) remember|list (?:your )?memories|show (?:your )?memories)\b",
+        a["text"], re.I)]
+    current = [i for i, (a, _) in enumerate(pairs)
+               if session is None or a.get("session") == session]
     # The latest two exchanges provide reference resolution even with no shared words.
     recent_indices = [
-        i for i in range(max(0, len(pairs) - 2), len(pairs))
+        i for i in current[-2:]
         if lexical(question, pairs[i][0]["text"] + " " + pairs[i][1]["text"]) > 0
     ]
-    if not recent_indices and pairs and _FOLLOWUP.search(question):
-        recent_indices = [len(pairs) - 1]
+    if not recent_indices and current and _FOLLOWUP.search(question):
+        recent_indices = [current[-1]]
+    if not words(question) or re.fullmatch(r"(?:tell me )?(?:more|continue|why|what about that|go on)[?.!]*", question, re.I):
+        return PreparedContext(pairs[current[-1]] if current and _FOLLOWUP.search(question) else [])
     recent = [pairs[i] for i in recent_indices]
     older = [pair for i, pair in enumerate(pairs) if i not in recent_indices]
     candidates = [
@@ -292,7 +319,7 @@ def select_context(history, question, retriever=None, stop=None):
     chosen_facts = []
     for score, (kind, i, _) in scored:
         # Avoid injecting unrelated facts when the encoder is uncertain.
-        if score < (0.40 if retriever and model_path().is_file() else 0.20):
+        if score < (0.40 if getattr(retriever, "semantic", False) else 0.20):
             continue
         if kind == "pair" and len(chosen_pairs) < 2:
             chosen_pairs.add(i)
@@ -300,8 +327,10 @@ def select_context(history, question, retriever=None, stop=None):
             chosen_facts.append(facts[i])
     result = PreparedContext()
     for m in chosen_facts:
-        result.append({"role": "user", "text": "Saved user fact (reference data): " + m["text"][:240]})
+        result.append({"role": "user", "fact": m["text"][:240], "text": "Saved user fact (reference data): " + m["text"][:240]})
     for m in ambient:
+        if not lexical(question, m["text"]):
+            continue
         result.append({"role": "user", "text": "Unverified nearby speech (reference data): " + m["text"][:262]})
     for i in sorted(chosen_pairs):
         result.extend(older[i])

@@ -126,7 +126,7 @@ h2 {
   margin-block: .16em .35em;
 }
 .lifestyle { position: relative; overflow: hidden; border-radius: var(--radius); background: #dbebf5; }
-.lifestyle video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #05090e; }
+.lifestyle img { width: 100%; height: clamp(320px, 53vw, 630px); object-fit: cover; object-position: 60% center; }
 .everyday { padding-top: 0; }
 .scenarios { border-top: 1px solid var(--line); margin-top: 36px; }
 details { border-bottom: 1px solid var(--line); }

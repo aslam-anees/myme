@@ -15,6 +15,13 @@ candidates, combines similarity with lexical evidence, and limits cold indexing
 work. Unavailable embeddings fall back to lexical ranking. The chat tokenizer
 checks the prompt budget before generation.
 
+Short follow-ups such as “tell me more” use the current session. A specific
+question can retrieve relevant exchanges from older sessions. Messages with
+different session or turn IDs cannot form a pair. Memory management commands
+are excluded from ranking. Nearby excerpts need word overlap to enter the
+ordinary answer prompt. Clearing a saved memory does not delete the original
+conversation from the encrypted journal.
+
 The embedding model is
 [Jgriosanz/Qwen3-Embedding-0.6B-Q4_K_M-GGUF](https://huggingface.co/Jgriosanz/Qwen3-Embedding-0.6B-Q4_K_M-GGUF).
 Setup pins its revision and SHA-256. Runtime loads only a local file. Cached

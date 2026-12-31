@@ -1,3 +1,5 @@
+#[path = "particle_scene.rs"]
+mod particle_scene;
 #[path = "answer_card.rs"]
 mod answer_card;
 #[path = "dream.rs"]
@@ -185,6 +187,7 @@ struct Device {
     auditioning: bool,
     activity: f64,
     answer_at: f64,
+    scene: Option<(particle_scene::Scene, f64)>,
 }
 impl Device {
     fn new() -> Self {
@@ -258,6 +261,7 @@ impl Device {
             auditioning: false,
             activity: 0.,
             answer_at: 0.,
+            scene: None,
         }
     }
     fn react(&mut self, face: Face) {
@@ -375,6 +379,9 @@ impl Device {
         self.offset = 0.;
         self.limit = 0.;
         self.ticks = 0.;
+        if !matches!(screen, Screen::Reply | Screen::Speech | Screen::Prepare | Screen::Listen) {
+            self.scene = None;
+        }
         self.screen = screen;
         if !matches!(
             screen,
@@ -994,6 +1001,9 @@ impl Device {
                 self.react(Face::parse(&e.text).unwrap_or(Face::Nerd));
                 self.go(Think)
             }
+            "scene" if self.screen == Think => {
+                self.scene = particle_scene::Scene::parse(&e.text).map(|scene| (scene, now));
+            }
             "delta" => {
                 if self.text.is_empty() {
                     self.answer_at = now;
@@ -1536,6 +1546,15 @@ impl Device {
                 ICE,
             );
             return;
+        }
+        if let Some((scene, start)) = &self.scene {
+            let listening = matches!(self.screen, Prepare | Listen);
+            if matches!(self.screen, Speech | Reply | Think)
+                || (listening && self.live && now - start < 7. && self.repeat_until <= now)
+            {
+                scene.draw(p, c, (now - start) as f32, listening);
+                return;
+            }
         }
         if matches!(self.screen, Speech | Reply | Think) && self.illustration.is_empty() {
             if let Some(card) = answer_card::parse(&self.text) {
@@ -2185,6 +2204,30 @@ mod tests {
         d.hold();
         d.apply(Event::new(d.id, "error"), 11.);
         assert!(!d.live && d.screen == Screen::Notice);
+    }
+
+    #[test]
+    fn scene_survives_live_rearm_but_never_a_new_answer() {
+        let mut d = Device::from_link(None);
+        d.id = 3;
+        d.status = "Ready".into();
+        d.live = true;
+        let scene = |id| Event {
+            id,
+            event: "scene".into(),
+            text: r#"{"title":"Fox","caption":"orange","points":[[0,0,255,80,0]]}"#.into(),
+        };
+        d.apply(Event::new(3, "thinking"), 1.);
+        d.apply(scene(2), 1.1);
+        assert!(d.scene.is_none());
+        d.apply(scene(3), 1.2);
+        d.apply(Event::new(3, "speaking"), 1.3);
+        d.apply(Event::new(3, "done"), 2.);
+        assert!(d.scene.is_some());
+        d.apply(Event::new(d.id, "listening"), 2.1);
+        assert!(d.scene.is_some());
+        d.apply(Event::new(d.id, "thinking"), 3.);
+        assert!(d.scene.is_none());
     }
 
     #[test]

@@ -383,6 +383,8 @@ def illustration(kind, name, read):
     if len(pages) != 1 or pages[0]["title"].casefold() != name.casefold():
         return None
     page = pages[0]
+    if not page.get("thumbnail") or not page.get("pageimage"):
+        return None
     url = page["thumbnail"]["source"].partition("?")[0]
     filename = urllib.parse.unquote(url.split("/")[-2])
     if filename != page["pageimage"] or re.search(
@@ -395,7 +397,12 @@ def illustration(kind, name, read):
     def tokens(value):
         return set(re.findall(r"[^\W_]+", value.casefold()))
 
-    if not tokens(name) <= tokens(filename):
+    # A free lead photo on an exact article can have a Latin species filename.
+    # Keep the stricter filename rule for implicit illustrations and portraits.
+    if kind == "artwork":
+        if not page.get("extract") or "may refer to" in page["extract"].lower():
+            return None
+    elif not tokens(name) <= tokens(filename):
         return None
     if kind == "portrait" and not re.search(
         r"\b(?:filmmaker|film director|movie director)\b",
@@ -422,8 +429,11 @@ if __name__ == "__main__":
             from public_feed import read
 
             result = read(Transport())
-        elif kind in ("portrait", "illustration"):
-            result = illustration(kind, query, Transport())
+        elif kind in ("portrait", "illustration", "artwork"):
+            transport = Transport()
+            result = illustration(kind, query, transport)
+            if not result and kind == "artwork" and query.title() != query:
+                result = illustration(kind, query.title(), transport)
         else:
             result = search(kind, query)
             if tag := image_tag(kind, query, result):

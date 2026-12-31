@@ -18,3 +18,7 @@ TinyASR native source and INT4 packs are distributed under Apache 2.0.
 Code revision and upstream license are recorded in engine/native/tinyasr.
 Model revision and checksums are pinned in engine/tinyasr_backend.py.
 https://huggingface.co/TelegramMessenger/TinyASR
+
+The local globe uses GeoNames city data (CC BY 4.0, https://www.geonames.org/)
+and a land mask derived from Natural Earth 1:110m land (public domain).
+https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/

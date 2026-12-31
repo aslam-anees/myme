@@ -328,7 +328,10 @@ fn context_history(chat: &[Message], question: &str) -> Vec<Message> {
     } else {
         chat
     };
-    let split = chat.len().saturating_sub(512);
+    let mut split = chat.len().saturating_sub(512);
+    if split > 0 && chat[split].role == "assistant" && chat[split - 1].role == "user" {
+        split += 1;
+    }
     let query = terms(question);
     let mut matches = BinaryHeap::new();
     for (i, pair) in chat[..split].windows(2).enumerate() {
@@ -550,8 +553,9 @@ impl PublicSearch {
         let q = &value.query;
         if !matches!(
             value.kind.as_str(),
-            "research" | "fact" | "movie" | "news" | "weather" | "forecast"
-        ) || !(2..=108).contains(&q.len())
+            "research" | "fact" | "movie" | "news" | "weather" | "forecast" | "artwork"
+        ) || (value.kind == "artwork" && (!cfg!(feature = "desktop") || q.len() > 60))
+            || !(2..=108).contains(&q.len())
             || !q.as_bytes()[0].is_ascii_alphabetic()
             || !q
                 .bytes()
@@ -569,7 +573,7 @@ impl PublicSearch {
 fn search_web(plan: PublicSearch, cancel: mpsc::Receiver<()>) -> Option<serde_json::Value> {
     use std::io::Read;
     let folder = root()?;
-    let picture = matches!(plan.kind.as_str(), "portrait" | "illustration");
+    let picture = matches!(plan.kind.as_str(), "portrait" | "illustration" | "artwork");
     let limit = if picture { 194_406 } else { 12_288 };
     let mut child = Command::new(python(&folder)?)
         .env_clear()
@@ -990,7 +994,7 @@ pub fn run(check: bool) -> Result<(), String> {
                             })
                     })
                     .flatten();
-                let data = json!({"alerts":alerts,"organizer":organizer,"id":cmd.id,"op":cmd.event,"history":history,"body":body,
+                let data = json!({"session":journal.session,"visual_display":cfg!(feature = "desktop"),"alerts":alerts,"organizer":organizer,"id":cmd.id,"op":cmd.event,"history":history,"body":body,
                     "internet":internet,"public_search":eligible,"headlines":feed,"memories":memories,
                     "memory_records":records,"last_source":last_source,"persistent":vault.is_some()});
                 writeln!(worker.input, "{data}")
@@ -1279,6 +1283,7 @@ pub fn run(check: bool) -> Result<(), String> {
                     | "instant" | "forecast" | "news" | "images" | "youtube" | "weather"
                     | "maps" | "research" | "web" | "highlight" | "timer" | "interrupt"
                     | "selected" | "retry" => journal.active = false,
+                    "scene" if cfg!(feature = "desktop") && event.text.len() <= 180_000 => {}
                     "delta" if !cfg!(feature = "desktop") => continue,
                     "ready" | "delta" | "listening" | "level" => {}
                     _ => continue,

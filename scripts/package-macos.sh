@@ -20,7 +20,7 @@ for exe in myme myme-engine; do
         mv -f "$CONTENTS/MacOS/$exe.new" "$CONTENTS/MacOS/$exe"
     fi
 done
-for f in "$ROOT"/engine/greetings.npz "$ROOT"/engine/public_topics.gz "$ROOT"/engine/*.py "$ROOT"/engine/*.cpp "$ROOT"/engine/*.h "$ROOT"/engine/*.json "$ROOT"/engine/*.pte "$ROOT"/engine/*requirements.txt "$ROOT"/engine/README.md; do
+for f in "$ROOT"/engine/greetings.npz "$ROOT"/engine/public_topics.gz "$ROOT"/engine/land.bin "$ROOT"/engine/*.py "$ROOT"/engine/*.cpp "$ROOT"/engine/*.h "$ROOT"/engine/*.json "$ROOT"/engine/*.pte "$ROOT"/engine/*requirements.txt "$ROOT"/engine/README.md; do
     [ ! -f "$f" ] || cp "$f" "$CONTENTS/Resources/engine/"
 done
 cp -R "$ROOT/engine/native" "$CONTENTS/Resources/engine/"

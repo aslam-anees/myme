@@ -26,6 +26,15 @@ Try “What is the capital of France?” and then “What did I just ask?” Try
 
 Triple-click the upper Home key to toggle the camera. Opening the camera alone stays silent. Hold Home to enter voice mode and ask what is in view. If already in voice mode, triple-click to add the camera. Triple-click again to return to ordinary voice questions. Escape or a double press closes the session. The preview uses the most recent frame in memory. [Cactus Mirage](https://huggingface.co/Cactus-Compute/mirage) detects objects, colors and positions when you ask. Qwen selects a description locally and Kitten speaks it in voice mode. Object labels can be wrong. The app saves spoken answers in encrypted history and discards image frames.
 
+### Visual answers
+
+Hold Home or Space to start live voice. On desktop or round-touch, a particle scene stays visible briefly as the mic reopens. Asking another question clears the previous view.
+
+- **Globe.** Say “Show me London on the globe” or “Distance between Paris and Tokyo.” MyMe uses offline GeoNames city centers and a Natural Earth land mask. Duplicate names resolve to the most populous matching city. Distances are spherical estimates in kilometers. Road and flight routes can differ.
+- **Plot.** Say “Plot x squared” or “Plot sine of x times cosine of y.” The display samples x and y from −2π to 2π and scales the height automatically. It supports arithmetic, powers, parentheses, pi, sin, cos, tan, sqrt, abs, exp and log. Undefined samples and extreme values can be omitted. Check the displayed formula against what you said.
+- **Illustration.** Enable public search and say “Draw a fox” or “Show me a picture of a butterfly.” After recognition, MyMe screens the spoken subject locally and asks Needle to identify a matching image. The broker sends only the approved subject to Wikipedia and retrieves a free lead JPEG from Wikimedia. Network providers can see requests and the device IP. The app crops the image and converts its colors into animated particles locally. If no suitable image is available, MyMe says so.
+- **Color.** Try “Sunset orange,” then “Same but darker,” “Make it lighter” or “Make it blue.” These follow-ups reuse the last image samples in live session memory without another download. An unrelated visual or normal question clears the edit context.
+
 ### Public reads
 
 **Public web search** starts off by default. Enable it in the desktop Home menu for this run, set `MYME_WEB=1` to start with it enabled, or set `MYME_WEB=0` before launch to disable runtime web reads, including manual refresh. Close and reopen after installing a new build. Live Debug shows the selected query and source.

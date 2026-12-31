@@ -403,6 +403,17 @@ def propose(q, previous, call, *, explicit=False):
         return Plan("research", q, subject(q) or q)
 
 
+def mentions_saved_name(checked, memories):
+    for memory in memories:
+        if m := re.search(
+            r"\b(?:name is|called|named|my (?:friend|wife|husband|partner|son|daughter|colleague)(?: is)?) ([a-z]+)",
+            clean(memory),
+        ):
+            if re.search(r"\b" + re.escape(m[1]) + r"\b", checked):
+                return True
+    return False
+
+
 def decide(text, session, call, archive, memories=(), weather=None, *, explicit=False):
     # Strip only the explicit request wrapper before screening the question.
     # The remaining topic still passes the normal privacy checks.
@@ -428,13 +439,8 @@ def decide(text, session, call, archive, memories=(), weather=None, *, explicit=
         session.plan if session and time.monotonic() - session.created < 180 else None
     )
     checked = raw + " " + (clean(prior.topic + " " + session.person) if prior else "")
-    for memory in memories:
-        if m := re.search(
-            r"\b(?:name is|called|named|my (?:friend|wife|husband|partner|son|daughter|colleague)(?: is)?) ([a-z]+)",
-            clean(memory),
-        ):
-            if re.search(r"\b" + re.escape(m[1]) + r"\b", checked):
-                return None
+    if mentions_saved_name(checked, memories):
+        return None
     if private(raw, archive) or re.match(
         r"^(?:hello|hey|hi|thanks|thank|okay|bye|no|yes|sorry|good morning|good night|tell a|write|make|create|add|delete|read|play|open|set|save|repeat|turn|start|remove|take|go|sing|say|show my|explain that again)\b",
         raw,

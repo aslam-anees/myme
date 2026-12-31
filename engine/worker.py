@@ -66,7 +66,7 @@ def history_for(request, question, stop):
     return fallback
 
 
-def select_turn_context(history, question, retriever, stop, lead, turn):
+def select_turn_context(history, question, retriever, stop, lead, turn, session=None):
     """Keep live barge-in responsive while local retrieval is running."""
     from recall import select_context
     finished = threading.Event()
@@ -82,7 +82,7 @@ def select_turn_context(history, question, retriever, stop, lead, turn):
         watcher = threading.Thread(target=watch, daemon=True)
         watcher.start()
     try:
-        return select_context(history, question, retriever, stop)
+        return select_context(history, question, retriever, stop, session)
     finally:
         finished.set()
         if watcher:
@@ -855,7 +855,9 @@ def handle(models, request, stop):
     page = request["op"] == "ask-page"
     q = request_text(question)
     memories = request.get("memories", [])
-    recent = request.get("history", [])
+    session = request.get("session")
+    recent = [m for m in request.get("history", [])
+              if session is None or m.get("session") == session]
     last_source = request.get("last_source")
     if last_source and Fact("").attribution(q):
         reply = f"I used {last_source['source']} for {last_source['title']}."
@@ -882,6 +884,41 @@ def handle(models, request, stop):
     movie_source = getattr(lead, "movie_source", None)
     if lead is not None:
         lead.movie_source = None
+    # Keep geometry out of prompts, journal entries and the hardware link.
+    if not page and not silent and not request.get("camera"):
+        from visuals import visual_turn
+        if changed_topic and lead is not None:
+            lead.artwork = None
+        def lookup_artwork(subject):
+            # The broker accepts one approved topic per voice turn. Needle may
+            # confirm its spelling, but cannot add words or supply a URL.
+            tag = {"kind": "illustration", "query": subject}
+            selected = needle.image_subject(tag)
+            if stop.is_set() or not selected or selected.casefold() != subject:
+                return None
+            emit(turn, "route", "Image subject · " + selected)
+            emit(turn, "public-search", json.dumps({"kind": "artwork", "query": subject}))
+            ready = request["search_ready"]
+            wait_source(lead, turn, stop, ready)
+            return request.pop("hit", None) if ready.is_set() and not stop.is_set() else None
+
+        visual = visual_turn(q, lead, request, lookup_artwork)
+        if visual:
+            if lead is not None:
+                lead.fact = lead.weather_turn = lead.calculation = None
+                lead.film_focus = (False, None, None)
+                lead.confirm_release = False
+            reply, scene = visual
+            if stop.is_set():
+                return
+            if scene and request.get("visual_display", True):
+                emit(turn, "scene", json.dumps(scene, separators=(",", ":")))
+            elif scene and len(scene.get("pins", [])) != 2:
+                reply = "This visual needs the desktop or round-touch display."
+            answer(models, turn, question, [], stop, reading=reply)
+            if not stop.is_set():
+                emit(turn, "done")
+            return
     # Device time is authoritative even when offline. Bypass model planning.
     if not page and not silent and (clock := region.clock_answer(question)):
         if lead:
@@ -1315,23 +1352,23 @@ def handle(models, request, stop):
     )
     # Only the offline answer path may retrieve private conversation context.
     # Tool routing above never sees retrieved private text.
-    if not silent:
+    expanded = expand_followup(recent, question)
+    if not silent and not quick and not changed_topic:
         history = history_for(request, question, stop)
-    expanded = expand_followup(history, question)
     if memories:
         records = {r["text"]: r for r in request.get("memory_records") or []}
         history = [{"role": "memory", "text": fact, "stamp": records.get(fact, {}).get("created", 0)}
                    for fact in memories] + history
-    if not quick and (archive := request.get("archive")):
+    if not quick and not changed_topic and (archive := request.get("archive")):
         context = archive.recall(question)
         if context:
-            history = [dict(role="ambient", text=" | ".join(context))] + history
+            history = [dict(role="ambient", text=line) for line in context[:2]] + history
     context = None
-    if not silent and not local_answer(expanded, history) and not stop.is_set():
-        context = select_turn_context(history, expanded, request.get("retriever"), stop, lead, turn)
+    if not silent and not local_answer(expanded, recent) and not stop.is_set():
+        context = select_turn_context(history, expanded, request.get("retriever"), stop, lead, turn, session)
     if stop.is_set():
         return
-    answer(models, turn, expanded, history, stop, silent, context=context)
+    answer(models, turn, expanded, recent if not silent else history, stop, silent, context=context)
     if not stop.is_set():
         emit(turn, "done")
 

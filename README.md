@@ -2,7 +2,7 @@
 
 An open-source voice companion for your desktop or a Raspberry Pi. Hold Home, ask a question, interrupt a reply or pick up an earlier conversation. Speech recognition, retrieval, generation and synthesis run locally after setup.
 
-[Product page](https://aslam-anees.github.io/myme/) · [Watch the 25-second film](https://aslam-anees.github.io/myme/#inside) · [Controls and examples](docs/guide.md) · [Architecture](docs/architecture.md) · [Hardware and retrieval](docs/local-context.md)
+[Product page](https://aslam-anees.github.io/myme/) · [Controls and examples](docs/guide.md) · [Architecture](docs/architecture.md) · [Hardware and retrieval](docs/local-context.md)
 
 <img src="docs/myme-desk.webp" width="820" alt="MyMe device concept beside a notebook and keys">
 
@@ -12,7 +12,16 @@ An open-source voice companion for your desktop or a Raspberry Pi. Hold Home, as
 
 Ask “What time is it in Tokyo?” for an animated snapshot of the local time there. Or say “Split 80 dollars between four people with a 20 percent tip.” MyMe calculates $24.00 each on the device, without calling the language model or searching online. If a split leaves spare cents, the answer tells you how many people pay an extra cent.
 
-The desktop app and its round-touch mode show animated cards for short clock answers and equal splits of 2–12 people. Longer answers use text. The ESP32 display firmware uses its own interface.
+On desktop and in round-touch mode, try these spoken requests. The ESP32 firmware uses its own interface.
+
+| Ask MyMe | What appears |
+| --- | --- |
+| “How far is Tokyo from Paris?” | A globe with the great-circle route and approximate distance, computed offline |
+| “Plot sine of x times cosine of y” | A locally sampled surface. “Plot x squared” draws a curve. |
+| “Draw a fox” | With public search enabled, particles assemble into a rendition of a free Wikipedia lead image. |
+| “Sunset orange” then “Same but darker” | A tinted reference image, followed by a local color edit during live voice |
+
+See [visual answers](docs/guide.md#visual-answers) for supported functions, image selection and limitations.
 
 ## Quick start
 
