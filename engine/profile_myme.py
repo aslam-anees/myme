@@ -6,7 +6,8 @@ from model_config import chat_label
 
 MODEL_LABEL = chat_label()
 CLARIFY = "Could you ask that a different way?"
-IDENTITY = "I'm MyMe, a private voice companion created by Anees Aslam."
+NAME = "Myme"
+IDENTITY = f"I'm {NAME}, a private voice companion created by Anees Aslam."
 SKILLS = (
     "I can set timers, alarms and reminders, do calculations and remember things you tell me. "
     "I can keep tasks, shopping lists and notes, and give you a daily briefing. "
@@ -23,7 +24,41 @@ def _words(text):
     return re.sub(r"^(?:hey |hello |hi )?(?:my ?me )?(?:please )?", "", q)
 
 
+# Keep these patterns scoped to self-identification. ASR can turn a spoken
+# name into ordinary words, which must remain intact in other questions.
+_CORRECTION = re.compile(
+    r"(?:(?:i )?(?:thought|think) |but |wait |no |actually )?"
+    r"(?:your (?:real )?name (?:is|was|isn't|is not)|isn't your name|"
+    r"(?:aren't|arent|are|weren't|were) you (?:called|named)|"
+    r"you(?:'re| are| were) (?:called|named)) [\w' -]{1,36}"
+    r"|(?:aren't|arent|weren't) we (?:called|named) (?:my ?me|maimi|miami|by me)"
+    r"|(?:are|aren't|arent) you (?:my ?me|maimi|miami|by me|qwen[\d ]*|chat ?gpt)"
+    r"|(?:what|who) (?:exactly |really )?are you(?: called| again| really)?"
+    r"|(?:what(?:'s| is|s) |tell me )your (?:real |actual )?name(?: again)?"
+    r"|(?:can|could|would) you (?:introduce yourself|tell me your name)"
+    r"|(?:what|who) (?:is|was) (?:your )?(?:real |actual )?identity"
+    r"|(?:tell me |can you tell me )?who you (?:really )?are"
+    r"|(?:what|who)(?:'s| is) (?:your )?name again"
+    r"|what (?:should|can|do) i call you|how (?:should|do) i (?:refer to|address) you"
+    r"|(?:why (?:do|did) you call yourself|why are you called) [\w' -]{1,36}"
+)
+
+
+def wrong_identity(text):
+    """Detect model self-attribution without censoring discussion of models."""
+    return bool(re.search(
+        r"\b(?:i am|i'm|i was|i am called|i'm called|my name is|call me|i am named|i'm named|i am known as|i'm known as) "
+        r"(?:qwen|tongyi|maimi|miami|chat ?gpt|gemini|claude)(?=\d|\b)"
+        r"|\bi(?:'m| am) called by you[.!?]?$"
+        r"|\bi(?:'m| am| was) (?:an? [^.!?]{0,55} )?(?:developed|created|built) by "
+        r"(?:tongyi|alibaba|openai|anthropic)\b",
+        text.replace("’", "'"), re.I,
+    ))
+
+
 def _overview(q):
+    if _CORRECTION.fullmatch(q):
+        return IDENTITY
     if re.fullmatch(_NAME + _JOIN + _HELP + "|" + _HELP + _JOIN + _NAME, q):
         return IDENTITY + " " + SKILLS
     if re.fullmatch(_HELP, q) or q in ("help", "show commands"):
@@ -33,7 +68,7 @@ def _overview(q):
 
 
 def companion_answer(text, history):
-    """Answer questions about MyMe without interpreting examples as commands."""
+    """Answer questions about Myme without interpreting examples as commands."""
     q = _words(text)
     if direct := _overview(q):
         return direct
@@ -60,7 +95,7 @@ def companion_answer(text, history):
     ):
         return EXAMPLES
     if q in ("how should i refer to you", "what do i call you", "how do i address you"):
-        return "You can call me MyMe."
+        return "You can call me Myme."
     if re.fullmatch(
         r"why|what do you mean|(?:why |how )(?:should|would|do) i (?:just )?refer to (?:it|that)",
         q,
@@ -78,7 +113,7 @@ def identity_answer(text):
         r"|who (?:were you|was my ?me) (?:made|created|built) by)",
         q,
     ):
-        return "I'm MyMe, created by Anees Aslam."
+        return "I'm Myme, created by Anees Aslam."
     if q in {
         "who trained your model",
         "who made your model",
@@ -89,8 +124,8 @@ def identity_answer(text):
         "what's your model name",
     }:
         return (
-            f"My conversation model is {MODEL_LABEL}. "
-            "Anees Aslam created MyMe."
+            f"I'm {NAME}. I use {MODEL_LABEL} for conversation. "
+            "Anees Aslam created Myme."
         )
     return None
 

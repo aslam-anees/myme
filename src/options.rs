@@ -199,7 +199,7 @@ impl Options {
     }
     fn words(&mut self, ui: &mut Ui) -> Option<Value> {
         ui.heading("Learn a pronunciation");
-        ui.label("Enter what MyMe heard and the spelling you intended. Corrections apply to future transcripts on this device.");
+        ui.label("Enter what Myme heard and the spelling you intended. Corrections apply to future transcripts on this device.");
         ui.add_space(8.);
         ui.columns(2, |col| {
             col[0].label("Heard");
@@ -235,7 +235,7 @@ impl Options {
         } else {
             "Set up my voice"
         });
-        ui.label("Speak alone for eight seconds in your usual voice. Read a few sentences. MyMe saves local voice profiles for you and nearby speakers. Get their permission first. Enrollment audio is discarded.");
+        ui.label("Speak alone for eight seconds in your usual voice. Read a few sentences. Myme saves local voice profiles for you and nearby speakers. Get their permission first. Enrollment audio is discarded.");
         ui.add_space(6.);
         ui.horizontal(|ui| {
             if ui
@@ -304,7 +304,7 @@ impl Options {
         ctx.show_viewport_immediate(
             ViewportId::from_hash_of("myme-options"),
             ViewportBuilder::default()
-                .with_title("MyMe  ·  Options")
+                .with_title("Myme  ·  Options")
                 .with_inner_size([700., 550.])
                 .with_min_inner_size([580., 380.]),
             |ctx, _| {

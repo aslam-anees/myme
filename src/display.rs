@@ -554,7 +554,7 @@ impl Device {
         }
         self.go(Screen::Prepare);
         if self.status == "Runtime unavailable" {
-            self.notice("Run Setup and restart MyMe.");
+            self.notice("Run Setup and restart Myme.");
             return;
         }
         self.command(if self.live { "live" } else { "listen" });
@@ -1584,7 +1584,7 @@ impl Device {
                     _ if self.lead => "Microphone on",
                     _ if self.status.contains("Session only") => "Session only",
                     _ if !self.public_search => "Offline",
-                    _ => "MyMe",
+                    _ => "Myme",
                 };
                 if self.screen == Listen {
                     label(77., hint, 18., WHITE);
@@ -2066,7 +2066,7 @@ pub fn launch() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "MyMe",
+        "Myme",
         options,
         Box::new(move |_creation| {
             let mut device = Device::new();

@@ -45,7 +45,7 @@ import time
 import os
 
 import numpy as np
-from profile_myme import companion_answer, profile_answer
+from profile_myme import companion_answer, profile_answer, identity_answer, wrong_identity, IDENTITY
 from voice import MODEL_LABEL, Models, route, context_for, model_question
 
 
@@ -311,7 +311,7 @@ def local_answer(question, history):
         "what are you called",
         "what's your name again",
     ):
-        return "I'm MyMe."
+        return IDENTITY
     if q in (
         "what is my name",
         "what's my name",
@@ -978,7 +978,7 @@ def handle(models, request, stop):
             return
     # Resolve self-description and repair turns before any tool or active topic
     # can claim them. Keep the original words for the transcript and speech.
-    if not page and not silent and companion_answer(question, recent):
+    if not page and not silent and (companion_answer(question, recent) or identity_answer(question)):
         if lead is not None:
             lead.fact = lead.weather_turn = lead.calculation = None
             lead.film_focus = (False, None, None)
@@ -1051,6 +1051,8 @@ def handle(models, request, stop):
                 if recent and recent[-1]["role"] == "assistant"
                 else "I didn't finish an answer to repeat."
             )
+            if wrong_identity(reply):
+                reply = IDENTITY
         if calculation and not reply:
             reply = calculation
         if reply and lead is not None and not repeat_request(q):

@@ -19,7 +19,7 @@ class ConversationTests(unittest.TestCase):
             "who are you what can you do",
         ):
             reply = worker.local_answer(q, [])
-            self.assertIn("MyMe", reply)
+            self.assertIn("Myme", reply)
             self.assertIn("timers", reply)
             self.assertIn("internet access", reply)
         self.assertIsNone(worker.local_answer("Who are you talking about?", []))

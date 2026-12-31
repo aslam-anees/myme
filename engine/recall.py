@@ -287,7 +287,8 @@ def select_context(history, question, retriever=None, stop=None, session=None):
     ambient = [m for m in history if m.get("role") == "ambient"][:2]
     # Management commands and their readbacks can contain superseded or
     # deleted facts. Only the active memory records are authoritative.
-    pairs = [(a, b) for a, b in pairs if not re.match(
+    from profile_myme import wrong_identity
+    pairs = [(a, b) for a, b in pairs if not wrong_identity(b["text"]) and not re.match(
         r"^(?:please )?(?:remember that|forget|actually my|correction my|"
         r"what (?:do you|have you) remember|list (?:your )?memories|show (?:your )?memories)\b",
         a["text"], re.I)]

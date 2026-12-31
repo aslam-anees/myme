@@ -15,13 +15,41 @@ class ProfileTests(unittest.TestCase):
             "Who are you?",
         ):
             reply = local_answer(q, [])
-            self.assertIn("MyMe", reply)
+            self.assertIn("Myme", reply)
             self.assertIn("Anees Aslam", reply)
         self.assertIn("Palestinian", local_answer("Do you support Palestine?", []))
         self.assertIn("Islam", local_answer("Do you support Islam?", []))
         self.assertIn("alaikum", local_answer("Assalamu alaikum", []))
         self.assertIsNone(local_answer("Who made your favorite song?", []))
         self.assertEqual(perspective("I missed the bus."), "")
+
+    def test_identity_repairs_stay_local(self):
+        from profile_myme import IDENTITY
+        from recall import select_context
+        history = [
+            dict(role="user", text="Introduce yourself"),
+            dict(role="assistant", text="I am Qwen3.5, a large language model developed by Tongyi Lab."),
+        ]
+        for question in ("Aren’t we called by me?", "Aren’t we called Miami?",
+                         "Aren’t you called by me?", "Thought your name is Maimi...",
+                         "I thought your name was My Me.", "Who exactly are you?",
+                         "Are you Qwen3.5?", "What should I call you?"):
+            self.assertEqual(local_answer(question, history), IDENTITY)
+            self.assertEqual("".join(Brain().tokens(history, question)), IDENTITY)
+        self.assertEqual(select_context(history, "Tell me more"), [])
+        self.assertIsNone(local_answer("Where is Miami?", history))
+        self.assertIsNone(local_answer("What is Qwen3.5?", history))
+        self.assertIsNone(local_answer("Who are you talking about?", history))
+
+    def test_split_self_attribution_does_not_reach_speech(self):
+        from voice import guarded_tokens
+        from profile_myme import IDENTITY
+        for chunks in (["I am Q", "wen3", ".5, a large language model."],
+                       ["I’m ", "Maimi."], ["I was developed by Tongyi Lab."]):
+            self.assertEqual("".join(guarded_tokens(lambda *_: iter(chunks), [], "Hello")), IDENTITY)
+        def later(*_):
+            yield from ("Happy to help.", " I am Q", "wen3.5.")
+        self.assertEqual("".join(guarded_tokens(later, [], "Hello")), "Happy to help.")
 
     def test_default_is_independent_of_download_history(self):
         from unittest.mock import patch
@@ -68,7 +96,7 @@ class ProfileTests(unittest.TestCase):
         answer = "".join(brain.tokens([], "What do I say hi?"))
         self.assertTrue(answer.strip())
         self.assertNotIn("[Name]", answer)
-        self.assertIn("MyMe", "".join(brain.tokens([], "Who are you?")))
+        self.assertIn("Myme", "".join(brain.tokens([], "Who are you?")))
 
     def test_split_placeholder_is_rejected_before_playback(self):
         from voice import guarded_tokens

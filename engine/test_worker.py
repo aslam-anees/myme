@@ -134,7 +134,7 @@ class CoreTests(unittest.TestCase):
             {"role": "assistant", "text": "My name is Sarah."},
         ]
         self.assertIn("Robin", worker.local_answer("what's my name", h))
-        self.assertIn("MyMe", worker.local_answer("tell me your name", h))
+        self.assertIn("Myme", worker.local_answer("tell me your name", h))
         self.assertIn("don't know", worker.local_answer("what is my name", h[1:]))
         self.assertIn("hear you", worker.local_answer("hello can you hear me", h))
         self.assertIsNone(worker.local_answer("who are you talking about", h))

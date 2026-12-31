@@ -68,12 +68,12 @@ impl Resources {
                 (cpu + process.cpu_usage(), memory + process.memory())
             });
         self.summary = if !processes.contains_key(&root) {
-            "MyMe CPU and RAM unavailable".into()
+            "Myme CPU and RAM unavailable".into()
         } else if self.sampled.is_none() {
-            format!("MyMe  ·  {:.0} MiB RAM", memory as f64 / 1_048_576.)
+            format!("Myme  ·  {:.0} MiB RAM", memory as f64 / 1_048_576.)
         } else {
             format!(
-                "MyMe  ·  {cpu:.0}% CPU  ·  {:.0} MiB RAM",
+                "Myme  ·  {cpu:.0}% CPU  ·  {:.0} MiB RAM",
                 memory as f64 / 1_048_576.
             )
         };
@@ -87,7 +87,6 @@ pub struct Console {
     lines: VecDeque<Line>,
     follow: bool,
     level: u8,
-    route: Option<(u64, String)>,
     timing: String,
     resources: Resources,
 }
@@ -138,13 +137,7 @@ impl Console {
                 if e.text.trim().is_empty() {
                     return;
                 }
-                let route = self.route.as_ref().filter(|(id, _)| *id == e.id);
-                Some(route.map_or_else(|| "Reply".into(), |(_, name)| name.clone()))
-            }
-            "debug-route" => {
-                let name = e.text.split(" · ").next().unwrap_or_default();
-                self.route = Some((e.id, name.to_owned()));
-                return;
+                Some("Myme".into())
             }
             "level" => {
                 self.level = e.text.parse().unwrap_or_default();
@@ -183,7 +176,7 @@ impl Console {
         ctx.show_viewport_immediate(
             ViewportId::from_hash_of("myme-live-debug"),
             ViewportBuilder::default()
-                .with_title("MyMe  ·  Live Debug")
+                .with_title("Myme  ·  Live Debug")
                 .with_inner_size([820., 510.])
                 .with_min_inner_size([525., 320.]),
             |ctx, _| {
@@ -299,15 +292,15 @@ mod tests {
     }
 
     #[test]
-    fn transcript_uses_raw_asr_and_names_the_reply_model() {
+    fn transcript_keeps_raw_asr_and_uses_myme_for_every_route() {
         let mut c = Console::default();
         c.open();
         c.event(&event(1, "debug-heard", "hello my me"));
-        c.event(&event(1, "debug-input", "hello MyMe"));
+        c.event(&event(1, "debug-input", "hello Myme"));
         c.event(&event(
             1,
             "debug-route",
-            "myme · 3 context messages selected",
+            "Qwen3.5 0.8B Q4_K_M · 3 context messages selected",
         ));
         c.event(&event(1, "delta", "Hello"));
         c.event(&event(1, "debug-latency", "ASR 10 ms"));
@@ -316,8 +309,16 @@ mod tests {
         assert_eq!(c.lines[0].value, "hello my me");
         assert!(c.lines[0].speaker.is_none());
         assert_eq!(c.lines[1].value, "Hello there!");
-        assert_eq!(c.lines[1].speaker.as_deref(), Some("myme"));
+        assert_eq!(c.lines[1].speaker.as_deref(), Some("Myme"));
         assert!(c.lines[1].at >= c.lines[0].at);
         assert_eq!(c.timing, "ASR 10 ms");
+        c.event(&event(2, "delta", "Hello"));
+        c.event(&event(3, "debug-route", "Local answer"));
+        c.event(&event(3, "delta", "Hi"));
+        assert!(c
+            .lines
+            .iter()
+            .skip(1)
+            .all(|line| line.speaker.as_deref() == Some("Myme")));
     }
 }

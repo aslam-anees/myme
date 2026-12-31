@@ -893,7 +893,7 @@ pub fn run(check: bool) -> Result<(), String> {
                             .rev()
                             .take(40)
                             .map(|m| {
-                                let role = if m.role == "user" { "You" } else { "MyMe" };
+                                let role = if m.role == "user" { "You" } else { "Myme" };
                                 format!("{role}  {}", m.text)
                             })
                             .collect::<Vec<_>>()
