@@ -5,6 +5,16 @@ from calculate_turn import calculate_turn
 
 
 class CalculateTurnTests(unittest.TestCase):
+    def test_bill_split(self):
+        self.assertEqual(calculate_turn("$184 dinner 4 people 20% tip", None),
+                         "$55.20 each for 4 people.")
+        self.assertEqual(calculate_turn("split ten dollars between three people", None),
+                         "One person pays $3.34. 2 people pay $3.33.")
+        self.assertEqual(calculate_turn("split a 10.05 bill for two people with a ten percent tip", None),
+                         "$5.53 each for 2 people.")
+        self.assertIn("at least", calculate_turn("split 40 for zero people", None))
+        self.assertIsNone(calculate_turn("remind me to split 40 for two people", None))
+
     def test_conversion_followups(self):
         lead = SimpleNamespace()
         self.assertEqual(

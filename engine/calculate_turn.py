@@ -1,6 +1,7 @@
 """Bounded conversational arithmetic and unit conversions."""
 
 import re
+from decimal import Decimal, ROUND_HALF_UP
 
 try:
     from . import local_tools
@@ -36,6 +37,32 @@ def _numbers(text):
     return re.sub(rf"\b(?:{_WORDS})(?:[ -](?:{_WORDS}))?\b", replace, text)
 
 
+def _split_bill(text):
+    match = re.fullmatch(
+        r"(?:split (?:a |the )?)?\$?(\d{1,6}(?:\.\d{1,2})?)"
+        r"(?: dollars?)?(?: dinner| bill)? (?:among |between |for )?"
+        r"(\d{1,3}) people(?: (?:with )?(?:a )?(\d{1,3}(?:\.\d{1,2})?)"
+        r"(?:%| percent) tip)?", text
+    )
+    if not match or not (text.startswith("split ") or match[3]):
+        return None
+    amount, count, tip = match.groups()
+    people = int(count)
+    rate = Decimal(tip or 0)
+    if not people or rate > 100:
+        return "Use at least one person and a tip between zero and 100 percent."
+    cents = int((Decimal(amount) * (100 + rate)).to_integral_value(rounding=ROUND_HALF_UP))
+    share, extra = divmod(cents, people)
+    if extra:
+        def group(n, amount):
+            who = "One person pays" if n == 1 else f"{n} people pay"
+            return f"{who} ${amount / 100:.2f}"
+        return f"{group(extra, share + 1)}. {group(people - extra, share)}."
+    if people == 1:
+        return f"${share / 100:.2f} total."
+    return f"${share / 100:.2f} each for {people} people."
+
+
 def calculate_turn(question, lead):
     """Answer a calculation or a narrow follow-up, clearing stale state on failure."""
     previous = getattr(lead, "calculation", None) if lead is not None else None
@@ -43,6 +70,8 @@ def calculate_turn(question, lead):
         lead.calculation = None
     text = " ".join(question.lower().strip().rstrip("?.!").split())
     text = _numbers(text)
+    if split := _split_bill(text):
+        return split
     number = local_tools._NUMBER
     if previous:
         kind, value, *units = previous

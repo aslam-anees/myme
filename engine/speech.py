@@ -36,6 +36,20 @@ def save_voice(name):
     Path(f.name).replace(PREFERENCE)
 
 
+def spoken_dollars(text):
+    """Expand decimal dollar amounts for speech without changing display text."""
+    def expand(match):
+        dollars, cents = map(int, match.groups())
+        parts = []
+        if dollars or not cents:
+            parts.append(f"{dollars} dollar" + ("" if dollars == 1 else "s"))
+        if cents:
+            parts.append(f"{cents} cent" + ("" if cents == 1 else "s"))
+        return " and ".join(parts)
+
+    return re.sub(r"(?<!\w)\$(\d{1,7})\.(\d{2})(?!\w)", expand, text)
+
+
 class Kitten:
     """Phonemize the whole sentence so names, inflections and numbers survive."""
 
@@ -78,7 +92,7 @@ class Kitten:
         text = re.sub(r"\bmyme\b", "My Me", phrase, flags=re.I)
         text = re.sub(r"\bwi-?fi\b", "Wi-Fi", text, flags=re.I)
         text = re.sub(r"[*_`#]", "", text).replace("’", "'").strip()
-        result, _ = self.english[british](SimpleNamespace(text=text))
+        result, _ = self.english[british](SimpleNamespace(text=spoken_dollars(text)))
         return result or ""
 
     def speak(self, phrase, name=None):

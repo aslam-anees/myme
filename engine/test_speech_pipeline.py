@@ -2,10 +2,15 @@ import unittest
 
 import numpy as np
 
-from speech import Kitten
+from speech import Kitten, spoken_dollars
 
 
 class SpeechPipelineTests(unittest.TestCase):
+    def test_dollar_pronunciation(self):
+        self.assertEqual(spoken_dollars("$24.00 each."), "24 dollars each.")
+        self.assertEqual(spoken_dollars("$1.01 and $0.20"), "1 dollar and 1 cent and 20 cents")
+        self.assertEqual(spoken_dollars("$1.234"), "$1.234")
+
     def test_speak_empty_phoneme_result_has_clear_error(self):
         synth = Kitten.__new__(Kitten)
         synth.name = "Priya"

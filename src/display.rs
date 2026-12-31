@@ -1,3 +1,5 @@
+#[path = "answer_card.rs"]
+mod answer_card;
 #[path = "dream.rs"]
 mod dream;
 use crate::reaction::Face;
@@ -182,6 +184,7 @@ struct Device {
     voice: String,
     auditioning: bool,
     activity: f64,
+    answer_at: f64,
 }
 impl Device {
     fn new() -> Self {
@@ -254,6 +257,7 @@ impl Device {
             voice: String::new(),
             auditioning: false,
             activity: 0.,
+            answer_at: 0.,
         }
     }
     fn react(&mut self, face: Face) {
@@ -990,7 +994,12 @@ impl Device {
                 self.react(Face::parse(&e.text).unwrap_or(Face::Nerd));
                 self.go(Think)
             }
-            "delta" => self.text.push_str(&e.text),
+            "delta" => {
+                if self.text.is_empty() {
+                    self.answer_at = now;
+                }
+                self.text.push_str(&e.text);
+            }
             "speaking" => {
                 self.react(self.mood.reply(Face::parse(&e.text)));
                 self.screen = Speech;
@@ -1528,6 +1537,14 @@ impl Device {
             );
             return;
         }
+        if matches!(self.screen, Speech | Reply | Think) && self.illustration.is_empty() {
+            if let Some(card) = answer_card::parse(&self.text) {
+                self.limit = 0.;
+                self.offset = 0.;
+                answer_card::draw(p, c, card, (now - self.answer_at) as f32);
+                return;
+            }
+        }
         let loading = self.visual_id != 0 || self.screen == Loading;
         self.dream.draw(p, c, now, reading, level, loading);
         match self.screen {
@@ -1594,7 +1611,7 @@ impl Device {
                 label(-88., title, 12., ICE);
                 if self.screen == Usb {
                     label(-62., &self.status, 12., DIM);
-                    label(-43., "Local LLM  ·  Kokoro", 12., DIM);
+                    label(-43., "Local AI  ·  Kitten TTS", 12., DIM);
                 }
                 if self.screen == Results {
                     let hit = &self.hits[self.index];

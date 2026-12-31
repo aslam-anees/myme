@@ -953,19 +953,18 @@ def handle(models, request, stop):
     planning = raw
     if search_session and request.get("public_search"):
         planning = needle.with_subject(raw, search_session.plan.topic)
-    call = None if silent or page else needle.plan(planning, lead)
+    # Complete local math needs neither a tool proposal nor a web lookup.
+    calculation = None if silent or page else calculate_turn(q, lead)
+    call = None if silent or page or calculation else needle.plan(planning, lead)
     if stop.is_set():
         return
     if call:
         emit(turn, "route", "Needle 3 proposed · " + call[0])
     previous = getattr(lead, "weather_turn", None)
     prior = getattr(lead, "fact", None)
-    calculation = None
     if lead is not None:
         lead.fact = None
-        if not page:
-            calculation = calculate_turn(q, lead)
-        else:
+        if page or silent:
             lead.calculation = None
     if lead is not None:
         lead.weather_turn = None

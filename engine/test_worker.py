@@ -9,6 +9,17 @@ import online
 
 
 class CoreTests(unittest.TestCase):
+    def test_offline_split_skips_planner(self):
+        with (
+            patch.object(worker, "listen", return_value="Split 80 dollars between four people with twenty percent tip."),
+            patch.object(worker.needle, "plan") as plan,
+            patch.object(worker, "answer") as answer,
+            patch.object(worker, "emit"),
+        ):
+            worker.handle(object(), {"id": 1, "op": "listen"}, Event())
+            plan.assert_not_called()
+            self.assertEqual(answer.call_args.kwargs["reading"], "$24.00 each for 4 people.")
+
     def test_mic_check_returns_only_raw_words(self):
         with (
             patch.object(worker, "listen", return_value="What is 2 + 2?"),
